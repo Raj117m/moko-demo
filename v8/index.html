@@ -205,7 +205,11 @@ h2{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--mute);
 /* ============ CONFIG: the discount skeleton (mirrors RULES.md) ============ */
 const CAFE={name:'Third Place Brew',where:'Block 2, Hiranandani Meadows',ig:'thirdplacebrew'};
 const HARD_CAP=25;
-const EARN={join:20,ig:10,ref:10,refMax:3,playsPerDay:3,gameCoinsPerDay:10};
+const DEMO=true; // testing: unlimited plays and no daily game-coin cap. Set false to go live (3 plays, 10 coins a day).
+const EARN={join:20,ig:10,ref:10,refMax:3,playsPerDay:DEMO?Infinity:3,gameCoinsPerDay:DEMO?Infinity:10};
+const limitText=()=>DEMO?'Demo mode: unlimited plays.':`${EARN.playsPerDay-S.plays} plays left today. Up to ${EARN.gameCoinsPerDay} game coins a day.`;
+const limitShort=()=>DEMO?'Unlimited in demo':limitShort();
+const GCTXT=DEMO?'No limit (demo)':`${EARN.gameCoinsPerDay}/day max`;
 const TIERS=[{c:20,p:20,first:true},{c:30,p:5},{c:60,p:10},{c:100,p:15},{c:150,p:20},{c:200,p:25}];
 const WIN_RATE=0.10; // stop-the-number: 1 in 10 plays can win. Keep this decision on the server in production.
 
@@ -225,7 +229,7 @@ const IMG=n=>`<img class="ico" src="img/${n}.png" alt="" draggable="false">`;
 
 /* ============ state ============ */
 const KEY='tpb_v8d';
-const fresh=()=>({geo:false,joined:false,name:'',phone:'',email:'',dob:'',igHandle:'',igDone:false,refs:0,coins:0,welcomeUsed:false,day:'',plays:0,gcoins:0,hist:[],tab:'home'});
+const fresh=()=>({geo:false,joined:false,name:'',phone:'',email:'',dob:'',igHandle:'',igDone:false,refs:0,coins:0,welcomeUsed:false,day:'',plays:0,gcoins:0,hist:[],st:{p:0,w:0},tab:'home'});
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const today=()=>new Date().toISOString().slice(0,10);
@@ -300,7 +304,6 @@ function joinScreen(){
       <div class="fld" id="f-phone"><label>Mobile number</label><input name="phone" inputmode="numeric" maxlength="10" autocomplete="tel-national" value="${esc(S.phone)}"></div>
       <div class="fld" id="f-email"><label>Email</label><input name="email" type="email" autocomplete="email" value="${esc(S.email)}"></div>
       <div class="fld" id="f-dob"><label>Birthday</label><input name="dob" type="date" max="${today()}" value="${esc(S.dob)}"></div>
-      <label class="consent" id="f-geo"><input type="checkbox" name="geo" ${S.geo?'checked':''}><span>Send me a quiet hello when I am near the cafe.</span></label>
       <div class="err" id="err"></div>
       <button class="btn" type="submit">Connect and claim 20 coins</button>
       <button class="link" type="button" id="demo">Demo: continue with sample details</button>
@@ -317,11 +320,11 @@ function joinScreen(){
   const useSample=ev=>{Object.assign(S,SAMPLE);save();go(ev)};
   $('#demo').onclick=useSample;
   $('#jf').onsubmit=e=>{e.preventDefault();
-    const f=new FormData(e.target),v={name:(f.get('name')||'').trim(),phone:(f.get('phone')||'').trim(),email:(f.get('email')||'').trim(),dob:f.get('dob')||'',geo:!!f.get('geo')};
-    const bad={name:v.name.length<2,phone:!/^[6-9]\d{9}$/.test(v.phone),email:!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.email),dob:!v.dob||v.dob>today(),geo:!v.geo};
+    const f=new FormData(e.target),v={name:(f.get('name')||'').trim(),phone:(f.get('phone')||'').trim(),email:(f.get('email')||'').trim(),dob:f.get('dob')||'',geo:true};
+    const bad={name:v.name.length<2,phone:!/^[6-9]\d{9}$/.test(v.phone),email:!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.email),dob:!v.dob||v.dob>today()};
     Object.keys(bad).forEach(k=>$('#f-'+k).classList.toggle('bad',bad[k]));
     const first=Object.keys(bad).find(k=>bad[k]);
-    if(first){$('#err').textContent={name:'Please add your name.',phone:'Enter a 10 digit mobile number.',email:'Enter a valid email.',dob:'Pick your birthday.',geo:'Please switch on the nearby hello to join.'}[first];$('#f-'+first).animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300});return}
+    if(first){$('#err').textContent={name:'Please add your name.',phone:'Enter a 10 digit mobile number.',email:'Enter a valid email.',dob:'Pick your birthday.'}[first];$('#f-'+first).animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300});return}
     Object.assign(S,v);save();const r=e.submitter.getBoundingClientRect();go({clientX:r.x+40,clientY:r.y+20})}
 }
 function connecting(){
@@ -422,12 +425,12 @@ function refSheet(){
 
 /* ============ play ============ */
 function playV(){
-  return `<p class="sub" id="pl" data-in style="margin-top:4px">${EARN.playsPerDay-S.plays} plays left today. Up to ${EARN.gameCoinsPerDay} game coins a day.</p>
+  return `<p class="sub" id="pl" data-in style="margin-top:4px">${limitText()}</p>
   <div class="card" data-in>
    <div class="gcard ${canPlay()?'':'off'}" data-act="slot"><div class="gi">${ICON.slot}</div><div style="flex:1"><h3>Lucky cup</h3><p>Pull the lever all the way down.</p></div><span class="tag">Play ›</span></div>
    <div class="gcard ${canPlay()?'':'off'}" data-act="stop" style="border-top:1px solid var(--line)"><div class="gi">${ICON.timer}</div><div style="flex:1"><h3>Stop the number</h3><p>Hit 5.00. Timing is everything.</p></div><span class="tag">Play ›</span></div>
   </div><div id="arena"></div>`}
-function playsLabel(){const l=$('#pl');if(l)l.textContent=`${EARN.playsPerDay-S.plays} plays left today. Up to ${EARN.gameCoinsPerDay} game coins a day.`;$$('.gcard').forEach(g=>g.classList.toggle('off',!canPlay()))}
+function playsLabel(){const l=$('#pl');if(l)l.textContent=limitText();$$('.gcard').forEach(g=>g.classList.toggle('off',!canPlay()))}
 const SYM=['cup','latte','croissant','cake','cookie','donut'],CELL=52,STOPIDX=24,N=30;
 function strip(k,fin,prev){const s=$('#s'+k);let h='';for(let i=0;i<N;i++){const sy=i===1?(prev==null?rnd(6):prev):i===STOPIDX?fin:rnd(6);h+=`<div class="cellr"><img src="img/${SYM[sy]}.png" alt=""></div>`}s.innerHTML=h;s.style.transform='translateY(0)'}
 function slotStart(){
@@ -468,8 +471,8 @@ function spin(){
 /* stop the number: only about 1 in 10 plays can win (WIN_RATE). Server side in production. */
 function stopStart(){
   if(!canPlay())return;S.plays++;save();playsLabel();
-  const lucky=Math.random()<WIN_RATE;
-  $('#arena').innerHTML=`<div class="card sg" id="sg"><div class="tg">Target<b>5.00</b></div><div class="num" id="nv">0.00</div><div class="gauge"><u></u><i id="kn"></i></div><button class="btn" id="stp" style="width:auto;padding:12px 44px">Stop</button><div class="res" id="rs"></div></div>`;
+  const lucky=Math.random()<WIN_RATE;S.st=S.st||{p:0,w:0};S.st.p++;save();
+  $('#arena').innerHTML=`<div class="card sg" id="sg"><div class="tg">Target<b>5.00</b></div><div class="num" id="nv">0.00</div><div class="gauge"><u></u><i id="kn"></i></div><button class="btn" id="stp" style="width:auto;padding:12px 44px">Stop</button><div class="res" id="rs"></div><div class="fine" id="stt">Demo: ${S.st.w} wins in ${S.st.p} plays</div></div>`;
   liftIn([$('#sg')],0);$('#sg').scrollIntoView({behavior:'smooth',block:'center'});
   G={type:'stop',v:0,dir:1,done:false,t:performance.now()};
   const show=v=>{$('#nv').textContent=v.toFixed(2);$('#kn').style.left=(v*10)+'%'};
@@ -477,11 +480,11 @@ function stopStart(){
   raf=setInterval(loop,16);
   $('#stp').onclick=()=>{if(!G||G.done)return;G.done=true;clearInterval(raf);$('#stp').disabled=true;$('#stp').style.opacity=.4;
     const d0=Math.abs(G.v-5);
-    if(lucky&&d0<1.4){ // lucky and close: the number settles on target
-      const a=G.v,t0=performance.now(),id=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/420),e=1-Math.pow(1-p,3);show(a+(5-a)*e);if(p>=1){clearInterval(id);end(5)}},16)
+    if(lucky){ // a lucky draw always settles on the target
+      const a=G.v,t0=performance.now(),id=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/(380+d0*110)),e=1-Math.pow(1-p,3);show(a+(5-a)*e);if(p>=1){clearInterval(id);end(5)}},16)
     }else{ // everyone else: the press lands a beat late and misses
       let v=G.v,dir=G.dir,sp=7,left=160+rnd(220),last=performance.now(),id=setInterval(()=>{const t=performance.now(),dt=Math.min(.05,(t-last)/1000);last=t;left-=dt*1000;v+=dir*sp*dt;if(v>=10){v=10;dir=-1}if(v<=0){v=0;dir=1}show(v);if(!(left>0||Math.abs(v-5)<.6)){clearInterval(id);end(v)}},16)}};
-  function end(v){const d=Math.abs(v-5),won=d<.05,n=won?payGame(5,'Stop the number'):0;
+  function end(v){const d=Math.abs(v-5),won=d<.05,n=won?payGame(5,'Stop the number'):0;if(won){S.st.w++;save()}const st=$('#stt');if(st)st.textContent=`Demo: ${S.st.w} wins in ${S.st.p} plays`;
     $('#nv').style.color=won?'var(--cherry)':'';
     $('#rs').innerHTML=`<b>${won?'Perfect':d<1?'So close':'Not this time'}</b><span class="sub">Off by ${d.toFixed(2)}${won?(n?` · +${n} coins`:' · daily coin limit reached'):''}</span>`;
     liftIn([$('#rs')],0);if(n){bump();pulse($('#cp'),'rgba(58,42,31,.6)')}playsLabel()}}
@@ -521,7 +524,7 @@ function redeemSheet(i){
     setTimeout(()=>{closeSheet();page()},1600)}}
 function rulesSheet(){
   openSheet(`<h3 data-in>How coins work</h3><p class="sub" data-in style="margin-top:4px">Coins are never cash. You stack them and trade for a discount.</p>
-  <div class="card" data-in><div class="row"><span>Join Wi-Fi</span><span>+${EARN.join}</span></div><div class="row"><span>Follow on Instagram</span><span>+${EARN.ig}</span></div><div class="row"><span>Friend joins (max ${EARN.refMax})</span><span>+${EARN.ref}</span></div><div class="row"><span>Games</span><span>${EARN.gameCoinsPerDay}/day max</span></div></div>
+  <div class="card" data-in><div class="row"><span>Join Wi-Fi</span><span>+${EARN.join}</span></div><div class="row"><span>Follow on Instagram</span><span>+${EARN.ig}</span></div><div class="row"><span>Friend joins (max ${EARN.refMax})</span><span>+${EARN.ref}</span></div><div class="row"><span>Games</span><span>${GCTXT}</span></div></div>
   <div class="card" data-in><div class="row"><span>Biggest discount</span><span>${HARD_CAP}% of the bill</span></div><div class="row"><span>Vouchers per bill</span><span>1</span></div><div class="row"><span>Welcome 20%</span><span>First order only</span></div></div>`)}
 
 /* ============ boot ============ */
