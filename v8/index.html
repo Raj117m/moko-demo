@@ -21,7 +21,7 @@ input{font:inherit;color:inherit}
 .wordmark b{font-weight:200;font-size:44px;display:block}
 .wordmark i{font-style:normal;font-size:12px;letter-spacing:2px;color:var(--wood);text-transform:uppercase}
 .wm-s b{font-size:26px}.wm-s i{font-size:9px}
-.screen{flex:1;display:flex;flex-direction:column;padding:28px 24px 24px;overflow-y:auto}
+.screen{flex:1;display:flex;flex-direction:column;padding:28px 24px 24px;overflow-y:auto;overflow-x:hidden}
 h1{font-weight:300;font-size:34px;line-height:1.12;letter-spacing:-1px}
 h1 em{font-style:normal;color:var(--cherry);font-weight:500}
 .sub{color:var(--mute);font-size:15px;line-height:1.45;margin-top:12px}
@@ -143,6 +143,29 @@ input[type=range]{width:100%;accent-color:var(--cherry);margin-top:14px}
 .toast{position:absolute;left:20px;right:20px;top:18px;background:var(--brown);color:#F3EBDD;border-radius:16px;padding:13px 16px;font-size:14px;font-weight:600;z-index:30;transform:translateY(-140%);opacity:0;transition:transform .5s var(--pop),opacity .3s}
 .toast.on{transform:none;opacity:1}
 .reset{display:block;text-align:center;color:var(--mute);font-size:12px;margin:26px auto 0;text-decoration:underline}
+.ico{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 8px 10px rgba(59,42,32,.22));pointer-events:none}
+.fc span.ic{width:46px;height:46px;background:none}
+.task .ic{width:46px;height:46px;background:none;border-radius:0}
+.gcard .gi{width:68px;height:68px;background:none;border-radius:0}
+.phone .ic{width:40px;height:40px;background:none;border-radius:0}
+.tabs button span{width:30px;height:30px;display:block;transition:transform .45s var(--pop)}
+.tabs button.on span{transform:translateY(-3px) scale(1.18)}
+.tabs button:not(.on) span .ico{filter:grayscale(.35) opacity(.75)}
+.win{padding:10px}.win span{width:100%;height:100%;display:grid;place-items:center;font-size:40px;color:var(--mute)}
+.coin{background:none;box-shadow:none;width:30px;height:30px}.coin img{width:100%;height:100%}
+.scene{position:relative;height:272px;flex:none;margin:10px 0 14px}
+.sc{position:absolute;will-change:transform}
+.sc .ico{filter:drop-shadow(0 18px 18px rgba(59,42,32,.28))}
+.sc.a{width:150px;left:50%;top:6px;margin-left:-75px;animation:bob 5s ease-in-out infinite}
+.sc.b{width:100px;left:2%;top:96px;animation:bob 6s ease-in-out -1.5s infinite}
+.sc.c{width:92px;right:3%;top:70px;animation:bob 5.5s ease-in-out -3s infinite}
+.sc.d{width:76px;left:24%;top:186px;animation:bob 6.5s ease-in-out -2s infinite}
+.sc.e{width:84px;right:20%;top:180px;animation:bob 7s ease-in-out -4s infinite}
+.sc.f{width:60px;left:6%;top:6px;animation:bob 6s ease-in-out -.7s infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+.hero .g{display:none}
+.hero .big{position:absolute;right:6px;top:8px;width:120px;height:120px;animation:bob 5s ease-in-out infinite}
+.hero .big .ico{filter:drop-shadow(0 14px 14px rgba(0,0,0,.4))}
 </style>
 </head>
 <body>
@@ -195,7 +218,7 @@ function liftIn(els,gap=70){els.forEach((el,i)=>el.animate(
   {duration:700,delay:i*gap,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}))}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 function burst(from,n=8){const a=$('#app').getBoundingClientRect(),r=from.getBoundingClientRect();
-  for(let i=0;i<n;i++){const c=document.createElement('div');c.className='coin';c.textContent='◎';
+  for(let i=0;i<n;i++){const c=document.createElement('div');c.className='coin';c.innerHTML=IMG('coin');
     c.style.left=(r.left-a.left+r.width/2-13)+'px';c.style.top=(r.top-a.top+r.height/2-13)+'px';$('#app').appendChild(c);
     const dx=(Math.random()-.5)*220,dy=-80-Math.random()*140;
     c.animate([{transform:'translate(0,0) scale(.4)',opacity:0},{opacity:1,offset:.2},{transform:`translate(${dx}px,${dy}px) scale(1)`,opacity:0}],{duration:1100,delay:i*40,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=()=>c.remove()}}
@@ -204,6 +227,7 @@ function openSheet(html){const s=$('#sheet');s.innerHTML='<div class="grab"></di
 function closeSheet(){$('#sheetbg').classList.remove('on');$('#sheet').classList.remove('on');stopGame()}
 $('#sheetbg').onclick=closeSheet;
 const rnd=n=>Math.floor(Math.random()*n);
+const IMG=(n,c='ico')=>`<img class="${c}" src="img/${n}.png" alt="" draggable="false">`;
 const wm=(cls='')=>`<div class="wordmark ${cls}"><b>Third</b><i>Place Brew</i></div>`;
 
 /* ============ screen 1: join ============ */
@@ -212,11 +236,9 @@ function joinScreen(){
     <div data-in>${wm()}</div>
     <div class="eyebrow" data-in style="margin-top:26px">Free Wi-Fi</div>
     <h1 data-in style="margin-top:8px">Connect, and we say <em>thank you</em>.</h1>
-    <div class="float" data-in>
-      <svg class="fl" viewBox="0 0 380 150" preserveAspectRatio="none"><path d="M120 28 C 210 20, 250 50, 290 70"/><path d="M290 80 C 250 110, 160 100, 140 118"/></svg>
-      <div class="fc"><span class="ic">◎</span><div><b>20 coins</b>20% off first order</div></div>
-      <div class="fc"><span class="ic">🎰</span><div><b>2 tiny games</b>win more coins</div></div>
-      <div class="fc"><span class="ic">📍</span><div><b>Nearby</b>a nudge, not spam</div></div>
+    <div class="scene" id="scene" data-in>
+      <div class="sc a" data-p=".5">${IMG('latte')}</div><div class="sc b" data-p="1">${IMG('croissant')}</div><div class="sc c" data-p="1.4">${IMG('cake')}</div>
+      <div class="sc d" data-p=".8">${IMG('coins')}</div><div class="sc e" data-p="1.2">${IMG('cookie')}</div><div class="sc f" data-p="1.6">${IMG('beans')}</div>
     </div>
     <form id="jf" novalidate data-in>
       <div class="fld" id="f-name"><label>Name</label><input name="name" autocomplete="name" value="${esc(S.name)}"></div>
@@ -229,6 +251,8 @@ function joinScreen(){
     <p class="fine" data-in>All four are needed to join. Your birthday is used for one birthday message a year. Nothing else.</p>
   </div>`;
   liftIn($$('[data-in]',view),80);
+  const scr=$('.screen',view),sc=$$('.sc',view);scr.addEventListener('scroll',()=>{const y=scr.scrollTop;sc.forEach(e=>e.style.translate=`0 ${-y*(+e.dataset.p)*.35}px`)},{passive:true});
+  document.onpointermove=e=>{const yy=(e.clientY/innerHeight-.5);sc.forEach(el=>el.style.marginTop=(yy*10*(+el.dataset.p))+'px')};
   $('#jf').onsubmit=e=>{e.preventDefault();
     const f=new FormData(e.target),v={name:(f.get('name')||'').trim(),phone:(f.get('phone')||'').trim(),email:(f.get('email')||'').trim(),dob:f.get('dob')||''};
     const bad={name:v.name.length<2,phone:!/^[6-9]\d{9}$/.test(v.phone),email:!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.email),dob:!v.dob||v.dob>today()};
@@ -258,7 +282,7 @@ function reward(){
 /* ============ main shell ============ */
 function shell(){
   view.innerHTML=`<div class="top">${wm('wm-s')}<div class="pill"><i class="d"></i><span id="cp">${S.coins}</span> coins</div></div><div class="page" id="page"></div>
-  <nav class="tabs">${[['home','☕','Home'],['play','🎮','Play'],['wallet','🎟️','Wallet'],['near','📍','Nearby']].map(([k,i,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}"><span>${i}</span>${l}</button>`).join('')}</nav>`;
+  <nav class="tabs">${[['home','latte','Home'],['play','slot','Play'],['wallet','ticket','Wallet'],['near','pin','Nearby']].map(([k,i,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}"><span>${IMG(i)}</span>${l}</button>`).join('')}</nav>`;
   $$('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;save();$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));page(true)});
   page(true);
 }
@@ -272,15 +296,15 @@ function page(anim){
 function homeV(){
   const nt=nextTier(),prev=[...TIERS].filter(t=>!(t.first&&S.welcomeUsed)&&t.c<=S.coins).pop(),lo=prev?prev.c:0,v=nt?Math.min(1,(S.coins-lo)/(nt.c-lo)):1;
   const taskIg=S.igDone?`<span class="done">Done</span>`:`<button class="btn sm" data-act="ig">+${EARN.ig}</button>`;
-  return `<div class="hero" data-in><div class="g"></div><div class="eyebrow">Your coins</div><div class="n">${S.coins}</div>
+  return `<div class="hero" data-in><div class="big">${IMG('coins')}</div><div class="eyebrow">Your coins</div><div class="n">${S.coins}</div>
     <div class="bar"><i data-v="${v}"></i></div>
     <p>${nt?`${nt.c-S.coins} more coins for ${pctFor(nt)}% off`:'You are at the top tier: 25% off'}</p></div>
   <h2 data-in>Earn more</h2>
   <div class="card" data-in>
-    <div class="task"><div class="ic">📶</div><div class="t">Joined the Wi-Fi<small>Name, mobile, email, birthday</small></div><span class="done">+${EARN.join} ✓</span></div>
-    <div class="task"><div class="ic">📷</div><div class="t">Follow us on Instagram<small>Link your ID, then follow</small></div>${taskIg}</div>
-    <div class="task"><div class="ic">👋</div><div class="t">Invite a friend<small>${S.refs}/${EARN.refMax} joined</small></div>${S.refs>=EARN.refMax?'<span class="done">Max</span>':`<button class="btn sm" data-act="ref">+${EARN.ref}</button>`}</div>
-    <div class="task"><div class="ic">🎰</div><div class="t">Play a game<small>${EARN.playsPerDay-S.plays} plays left today</small></div><button class="btn sm ghost" data-act="goplay">Play</button></div>
+    <div class="task"><div class="ic">${IMG('wifi')}</div><div class="t">Joined the Wi-Fi<small>Name, mobile, email, birthday</small></div><span class="done">+${EARN.join} ✓</span></div>
+    <div class="task"><div class="ic">${IMG('phone')}</div><div class="t">Follow us on Instagram<small>Link your ID, then follow</small></div>${taskIg}</div>
+    <div class="task"><div class="ic">${IMG('coin')}</div><div class="t">Invite a friend<small>${S.refs}/${EARN.refMax} joined</small></div>${S.refs>=EARN.refMax?'<span class="done">Max</span>':`<button class="btn sm" data-act="ref">+${EARN.ref}</button>`}</div>
+    <div class="task"><div class="ic">${IMG('slot')}</div><div class="t">Play a game<small>${EARN.playsPerDay-S.plays} plays left today</small></div><button class="btn sm ghost" data-act="goplay">Play</button></div>
   </div>
   <h2 data-in>Recent</h2>
   <div class="card" data-in>${S.hist.length?S.hist.slice(0,5).map(h=>`<div class="row"><span>${esc(h.why)}</span><span class="${h.n>0?'pl':''}">${h.n>0?'+':''}${h.n}</span></div>`).join(''):'<p class="sub" style="margin:0">Nothing yet.</p>'}</div>
@@ -323,17 +347,17 @@ function payGame(want,why){const n=Math.max(0,Math.min(want,EARN.gameCoinsPerDay
 function playV(){
   const left=EARN.playsPerDay-S.plays;
   return `<h1 data-in style="font-size:28px;margin-top:14px">Two tiny games.</h1><p class="sub" data-in>${left} plays left today. Up to ${EARN.gameCoinsPerDay} game coins a day.</p>
-  <div class="card gcard" data-in><div class="gi">🎰</div><div style="flex:1"><h3>Cafe slots</h3><p>Swipe down 3 times. Match to win.</p></div><button class="btn sm" data-act="slot" ${canPlay()?'':'disabled'}>Play</button></div>
-  <div class="card gcard" data-in><div class="gi">⏱️</div><div style="flex:1"><h3>Stop the number</h3><p>Stop it on 5.00. Closer wins more.</p></div><button class="btn sm" data-act="stop" ${canPlay()?'':'disabled'}>Play</button></div>
+  <div class="card gcard" data-in><div class="gi">${IMG('slot')}</div><div style="flex:1"><h3>Cafe slots</h3><p>Swipe down 3 times. Match to win.</p></div><button class="btn sm" data-act="slot" ${canPlay()?'':'disabled'}>Play</button></div>
+  <div class="card gcard" data-in><div class="gi">${IMG('timer')}</div><div style="flex:1"><h3>Stop the number</h3><p>Stop it on 5.00. Closer wins more.</p></div><button class="btn sm" data-act="stop" ${canPlay()?'':'disabled'}>Play</button></div>
   <div id="arena"></div>`;
 }
-const SYM=['☕','🥐','🍰','🍪','🍩','🍋'];
+const SYM=['cup','latte','croissant','cake','cookie','donut'];const sym=k=>IMG(SYM[k]);
 function slotStart(){
   if(!canPlay())return;S.plays++;save();
   const r=Math.random();let out;
   if(r<.05){const s=rnd(6);out=[s,s,s]}else if(r<.33){const s=rnd(6),o=(s+1+rnd(5))%6,i=rnd(3);out=[s,s,s];out[i]=o}else{const a=rnd(6),b=(a+1+rnd(5))%6;let c;do{c=rnd(6)}while(c===a||c===b);out=[a,b,c]}
   G={type:'slot',out,i:0,busy:false,y:null};
-  $('#arena').innerHTML=`<div class="machine" id="m"><div class="lever" id="lv"></div><div class="wins">${[0,1,2].map(k=>`<div class="win" id="w${k}"><span>❔</span></div>`).join('')}</div>
+  $('#arena').innerHTML=`<div class="machine" id="m"><div class="lever" id="lv"></div><div class="wins">${[0,1,2].map(k=>`<div class="win" id="w${k}"><span>?</span></div>`).join('')}</div>
     <div class="hint" id="hn">Swipe down</div><div class="dots"><i id="d0"></i><i id="d1"></i><i id="d2"></i></div></div><div class="res" id="rs"></div>`;
   liftIn([$('#m')],0);$('#m').scrollIntoView({behavior:'smooth',block:'center'});
   const m=$('#m');
@@ -346,8 +370,8 @@ document.addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&G&&G.type==='slo
 function pull(){
   if(!G||G.type!=='slot'||G.busy||G.i>2)return;G.busy=true;const k=G.i,w=$('#w'+k);w.classList.add('spin');
   $('#lv').animate([{transform:'rotate(0)'},{transform:'scaleY(.5) rotate(5deg)'},{transform:'none'}],{duration:400});
-  const sp=setInterval(()=>{w.firstElementChild.textContent=SYM[rnd(6)]},70);
-  setTimeout(()=>{clearInterval(sp);w.classList.remove('spin');w.firstElementChild.textContent=SYM[G.out[k]];
+  const sp=setInterval(()=>{w.firstElementChild.innerHTML=sym(rnd(6))},70);
+  setTimeout(()=>{clearInterval(sp);w.classList.remove('spin');w.firstElementChild.innerHTML=sym(G.out[k]);
     w.firstElementChild.animate([{transform:'scale(.6)'},{transform:'scale(1)'}],{duration:400,easing:'cubic-bezier(.34,1.56,.64,1)'});
     $('#d'+k).classList.add('on');G.i++;G.busy=false;
     $('#hn').textContent=G.i<3?'Swipe down':'';
@@ -380,7 +404,7 @@ function after(){setTimeout(()=>{bump()},0);setTimeout(()=>{const l=EARN.playsPe
 /* ============ wallet ============ */
 function walletV(){
   const bd=S.dob?new Date(S.dob+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long'}):'';
-  return `<div class="hero" data-in><div class="g"></div><div class="eyebrow">Balance</div><div class="n">${S.coins}</div><p>One voucher per bill. Never more than ${HARD_CAP}% off.</p></div>
+  return `<div class="hero" data-in><div class="big">${IMG('coin')}</div><div class="eyebrow">Balance</div><div class="n">${S.coins}</div><p>One voucher per bill. Never more than ${HARD_CAP}% off.</p></div>
   <h2 data-in>Trade coins for a discount</h2>
   <div class="card" data-in>${TIERS.map((t,i)=>{
     if(t.first&&S.welcomeUsed)return '';
@@ -425,7 +449,7 @@ function setDist(d){
   const hr=new Date().getHours(),quiet=hr>=GEO.quiet[0]||hr<GEO.quiet[1];
   const inside=d<=GEO.radius;
   if(inside&&!lastShown){lastShown=true;const msg=MSGS[msgI++%MSGS.length](S.coins);
-    $('#nt').innerHTML=`<div class="phone"><div class="ic">☕</div><div><small>${esc(CAFE.name)} · now</small><p>${esc(msg)}</p></div></div>${quiet?'<p class="fine">It is quiet hours (10 PM to 8 AM): in real life this would be held until morning.</p>':''}`;
+    $('#nt').innerHTML=`<div class="phone"><div class="ic">${IMG('cup')}</div><div><small>${esc(CAFE.name)} · now</small><p>${esc(msg)}</p></div></div>${quiet?'<p class="fine">It is quiet hours (10 PM to 8 AM): in real life this would be held until morning.</p>':''}`;
     liftIn($$('.phone',$('#nt')),0)}
   if(!inside){lastShown=false;$('#nt').innerHTML=''}
 }
