@@ -166,6 +166,41 @@ input[type=range]{width:100%;accent-color:var(--cherry);margin-top:14px}
 .hero .g{display:none}
 .hero .big{position:absolute;right:6px;top:8px;width:120px;height:120px;animation:bob 5s ease-in-out infinite}
 .hero .big .ico{filter:drop-shadow(0 14px 14px rgba(0,0,0,.4))}
+.screen.join{padding:0}
+.redhero{background:var(--cherry);color:#fff;padding:22px 24px 40px;border-radius:0 0 34px 34px;position:relative;flex:none}
+.rh-top{display:flex;justify-content:space-between;align-items:flex-start}
+.wm-w{color:#fff}.wm-w i{color:#ffd0d8}
+.skip{background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600;backdrop-filter:none;transition:transform .3s var(--pop)}
+.skip:active{transform:scale(.94)}
+.wh{color:#fff}.eyebrow.wh{color:#ffd0d8;margin-top:22px}
+.redhero h1{font-size:40px;font-weight:300;margin-top:8px;letter-spacing:-1.5px;line-height:1.05}
+.redhero h1 em{color:#FBF6EC;font-weight:600;font-style:normal;background:linear-gradient(transparent 62%,rgba(59,42,32,.35) 62%)}
+.wsub{color:#ffe4e8;font-size:15px;margin-top:10px;line-height:1.4;max-width:300px}
+.redhero .scene{height:200px;margin:10px 0 0;flex:none}
+.redhero .sc.a{width:132px;top:0;margin-left:-66px}.redhero .sc.b{width:92px;left:0;top:72px}.redhero .sc.c{width:86px;right:0;top:46px}
+.redhero .sc.d{width:68px;left:24%;top:130px}.redhero .sc.e{width:72px;right:22%;top:126px}.redhero .sc.f{width:54px;left:6%;top:0}
+.formsheet{background:var(--bg);margin-top:-6px;padding:22px 24px 30px;position:relative}
+.steps{display:flex;gap:6px}.steps span{flex:1;text-align:center;font-size:11px;font-weight:700;letter-spacing:.5px;padding:8px 0;border-radius:999px;background:var(--card);color:var(--mute)}
+.steps span.on{background:var(--brown);color:#fff}
+.fh{font-size:22px;font-weight:300;letter-spacing:-.5px;margin-top:18px}
+.screen.dark{background:var(--brown);color:#F3EBDD}
+.dark .wifi i{border-color:#F3EBDD transparent transparent transparent}
+.dark .sub{color:#cdb99c}
+.screen.red{background:var(--cherry);color:#fff}
+.red .bigcoin{color:#fff;font-size:96px}
+.red .eyebrow{color:#ffd0d8}
+.vcard{background:var(--card);color:var(--brown);border-radius:24px;padding:20px 26px;transform:rotate(-4deg);position:relative;margin-top:14px;box-shadow:0 24px 40px rgba(0,0,0,.25);text-align:left}
+.vcard:before{content:"First order";position:absolute;right:-14px;top:-14px;background:var(--brown);color:#F3EBDD;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:7px 12px;border-radius:10px;transform:rotate(8deg)}
+.vcard b{display:block;font-size:44px;font-weight:300;color:var(--cherry);letter-spacing:-1.5px}.vcard span{font-size:13px;color:var(--mute)}
+.btn.cream{background:#FBF6EC;color:var(--cherry);box-shadow:0 12px 26px rgba(0,0,0,.25)}
+.wipe{position:absolute;width:2400px;height:2400px;border-radius:50%;z-index:40;pointer-events:none;transform:translate(-50%,-50%) scale(0)}
+.chip{display:inline-block;background:var(--brown);color:#F3EBDD;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:7px 12px;border-radius:999px;margin-top:14px}
+h1.ph{font-size:30px;margin-top:12px}
+.ctabar{position:absolute;left:18px;right:18px;bottom:94px;z-index:6}
+.ctabar .btn{display:flex;justify-content:space-between;align-items:center}
+.ctabar .arr{font-size:20px;line-height:1}
+.page{padding-bottom:190px}
+.fine{font-size:12px}
 </style>
 </head>
 <body>
@@ -213,9 +248,17 @@ function addCoins(n,why){S.coins+=n;S.hist.unshift({n,why,t:Date.now()});save();
 function bump(){const p=$('#cp');if(p){p.textContent=S.coins;p.animate([{transform:'scale(1.5)',color:'#D2042D'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.34,1.56,.64,1)'})}}
 
 /* ============ motion helpers (transform / opacity / blur only) ============ */
+let LD=0;
 function liftIn(els,gap=70){els.forEach((el,i)=>el.animate(
   [{opacity:0,transform:'translateY(26px)',filter:'blur(8px)'},{opacity:1,transform:'none',filter:'blur(0)'}],
-  {duration:700,delay:i*gap,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}))}
+  {duration:700,delay:i*gap+LD,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}))}
+function wipe(fn,ev,color){
+  const a=$('#app').getBoundingClientRect(),x=ev&&ev.clientX!=null?ev.clientX-a.left:a.width/2,y=ev&&ev.clientY!=null?ev.clientY-a.top:a.height*.8;
+  const d=document.createElement('div');d.className='wipe';d.style.left=x+'px';d.style.top=y+'px';d.style.background=color||'#D2042D';$('#app').appendChild(d);
+  d.animate([{transform:'translate(-50%,-50%) scale(0)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:560,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
+  setTimeout(()=>{LD=280;try{fn()}finally{LD=0}
+    d.animate([{opacity:1},{opacity:0}],{duration:460,delay:60,easing:'ease-out',fill:'forwards'});setTimeout(()=>d.remove(),700)},580)
+}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 function burst(from,n=8){const a=$('#app').getBoundingClientRect(),r=from.getBoundingClientRect();
   for(let i=0;i<n;i++){const c=document.createElement('div');c.className='coin';c.innerHTML=IMG('coin');
@@ -231,67 +274,113 @@ const IMG=(n,c='ico')=>`<img class="${c}" src="img/${n}.png" alt="" draggable="f
 const wm=(cls='')=>`<div class="wordmark ${cls}"><b>Third</b><i>Place Brew</i></div>`;
 
 /* ============ screen 1: join ============ */
+const SAMPLE={name:'Aarav Shah',phone:'9876543210',email:'aarav@example.com',dob:'1995-08-15'};
 function joinScreen(){
-  view.innerHTML=`<div class="screen">
-    <div data-in>${wm()}</div>
-    <div class="eyebrow" data-in style="margin-top:26px">Free Wi-Fi</div>
-    <h1 data-in style="margin-top:8px">Connect, and we say <em>thank you</em>.</h1>
-    <div class="scene" id="scene" data-in>
-      <div class="sc a" data-p=".5">${IMG('latte')}</div><div class="sc b" data-p="1">${IMG('croissant')}</div><div class="sc c" data-p="1.4">${IMG('cake')}</div>
-      <div class="sc d" data-p=".8">${IMG('coins')}</div><div class="sc e" data-p="1.2">${IMG('cookie')}</div><div class="sc f" data-p="1.6">${IMG('beans')}</div>
+  view.innerHTML=`<div class="screen join">
+    <div class="redhero">
+      <div class="rh-top">${wm('wm-w')}<button class="skip" id="skip" type="button">Demo: skip form →</button></div>
+      <div class="eyebrow wh" data-in>Free Wi-Fi · ${esc(CAFE.where)}</div>
+      <h1 data-in>Free Wi-Fi.<br><em>Free coins.</em></h1>
+      <p class="wsub" data-in>Join in 20 seconds. Get 20% off your first order.</p>
+      <div class="scene" id="scene" data-in>
+        <div class="sc a" data-p=".5">${IMG('latte')}</div><div class="sc b" data-p="1">${IMG('croissant')}</div><div class="sc c" data-p="1.4">${IMG('cake')}</div>
+        <div class="sc d" data-p=".8">${IMG('coins')}</div><div class="sc e" data-p="1.2">${IMG('cookie')}</div><div class="sc f" data-p="1.6">${IMG('beans')}</div>
+      </div>
     </div>
-    <form id="jf" novalidate data-in>
-      <div class="fld" id="f-name"><label>Name</label><input name="name" autocomplete="name" value="${esc(S.name)}"></div>
-      <div class="fld" id="f-phone"><label>Mobile number</label><input name="phone" inputmode="numeric" maxlength="10" autocomplete="tel-national" value="${esc(S.phone)}"></div>
-      <div class="fld" id="f-email"><label>Email</label><input name="email" type="email" autocomplete="email" value="${esc(S.email)}"></div>
-      <div class="fld" id="f-dob"><label>Birthday</label><input name="dob" type="date" max="${today()}" value="${esc(S.dob)}"></div>
-      <div class="err" id="err"></div>
-      <button class="btn" type="submit">Connect me to Wi-Fi</button>
-    </form>
-    <p class="fine" data-in>All four are needed to join. Your birthday is used for one birthday message a year. Nothing else.</p>
-  </div>`;
+    <div class="formsheet">
+      <div class="steps" data-in><span class="on">1 Join</span><span>2 Earn</span><span>3 Play</span><span>4 Save</span></div>
+      <div class="fh" data-in>Who is connecting?</div>
+      <form id="jf" novalidate data-in>
+        <div class="fld" id="f-name"><label>Name</label><input name="name" autocomplete="name" value="${esc(S.name)}"></div>
+        <div class="fld" id="f-phone"><label>Mobile number</label><input name="phone" inputmode="numeric" maxlength="10" autocomplete="tel-national" value="${esc(S.phone)}"></div>
+        <div class="fld" id="f-email"><label>Email</label><input name="email" type="email" autocomplete="email" value="${esc(S.email)}"></div>
+        <div class="fld" id="f-dob"><label>Birthday</label><input name="dob" type="date" max="${today()}" value="${esc(S.dob)}"></div>
+        <div class="err" id="err"></div>
+        <button class="btn" type="submit">Connect and claim 20 coins →</button>
+        <button class="btn ghost" type="button" id="demo">Demo: continue with sample details</button>
+      </form>
+      <p class="fine" data-in>All four are needed to join. Your birthday is used for one birthday message a year. Nothing else.</p>
+    </div></div>`;
   liftIn($$('[data-in]',view),80);
-  const scr=$('.screen',view),sc=$$('.sc',view);scr.addEventListener('scroll',()=>{const y=scr.scrollTop;sc.forEach(e=>e.style.translate=`0 ${-y*(+e.dataset.p)*.35}px`)},{passive:true});
+  const scr=$('.screen',view),sc=$$('.sc',view);
+  scr.addEventListener('scroll',()=>{const y=scr.scrollTop;sc.forEach(e=>e.style.translate=`0 ${y*(+e.dataset.p)*.25}px`)},{passive:true});
   document.onpointermove=e=>{const yy=(e.clientY/innerHeight-.5);sc.forEach(el=>el.style.marginTop=(yy*10*(+el.dataset.p))+'px')};
+  const go=ev=>wipe(connecting,ev,'#3B2A20');
+  const useSample=ev=>{Object.assign(S,SAMPLE);save();go(ev)};
+  $('#skip').onclick=useSample;$('#demo').onclick=useSample;
   $('#jf').onsubmit=e=>{e.preventDefault();
     const f=new FormData(e.target),v={name:(f.get('name')||'').trim(),phone:(f.get('phone')||'').trim(),email:(f.get('email')||'').trim(),dob:f.get('dob')||''};
     const bad={name:v.name.length<2,phone:!/^[6-9]\d{9}$/.test(v.phone),email:!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.email),dob:!v.dob||v.dob>today()};
     ['name','phone','email','dob'].forEach(k=>$('#f-'+k).classList.toggle('bad',bad[k]));
     const first=Object.keys(bad).find(k=>bad[k]);
     if(first){$('#err').textContent={name:'Please add your name.',phone:'Enter a 10 digit mobile number.',email:'Enter a valid email.',dob:'Pick your birthday.'}[first];$('#f-'+first).animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300});return}
-    Object.assign(S,v);save();connecting()}
+    Object.assign(S,v);save();go(e.submitter?{clientX:e.submitter.getBoundingClientRect().x+40,clientY:e.submitter.getBoundingClientRect().y+20}:null)}
 }
 function connecting(){
-  view.innerHTML=`<div class="screen"><div class="center"><div class="wifi"><i></i><i></i><i></i><u></u></div><h1 style="font-size:26px" id="ct">Connecting…</h1><p class="sub" style="margin:0">${esc(CAFE.name)} · Guest</p></div></div>`;
-  setTimeout(()=>{$('#ct').textContent='Connected.';$('.wifi').animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.34,1.56,.64,1)'})},1500);
-  setTimeout(reward,2300);
+  document.onpointermove=null;
+  view.innerHTML=`<div class="screen dark"><div class="center"><div class="wifi"><i></i><i></i><i></i><u></u></div><h1 style="font-size:28px" id="ct">Connecting…</h1><p class="sub" style="margin:0">${esc(CAFE.name)} · Guest</p></div></div>`;
+  liftIn($$('.center > *',view),90);
+  setTimeout(()=>{$('#ct').textContent='Connected.';$('.wifi').animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.34,1.56,.64,1)'})},1400);
+  setTimeout(()=>wipe(reward,null,'#D2042D'),2200);
 }
 function reward(){
-  S.joined=true;S.coins=0;addCoins(EARN.join,'Joined Wi-Fi');
-  view.innerHTML=`<div class="screen"><div class="center">
+  S.joined=true;S.coins=0;S.hist=[];addCoins(EARN.join,'Joined Wi-Fi');
+  view.innerHTML=`<div class="screen red"><div class="center">
     <div class="eyebrow" data-in>Welcome, ${esc(S.name.split(' ')[0])}</div>
     <div class="bigcoin" id="bc" data-in>0</div>
-    <h1 style="font-size:26px" data-in>coins = <em>20% off</em> your first order</h1>
-    <p class="sub" data-in style="margin-top:0">Already applied. Just show this at the counter.</p>
-    <button class="btn" id="go" data-in style="margin-top:18px">See my coins</button></div></div>`;
+    <div data-in style="font-weight:600">coins just landed in your wallet</div>
+    <div class="vcard" data-in><b>20% off</b><span>Applied to your first order. Show this at the counter.</span></div>
+    <button class="btn cream" id="go" data-in style="margin-top:22px">Show me what to do next →</button></div></div>`;
   liftIn($$('[data-in]',view),120);
-  let n=0;const el=$('#bc'),t=setInterval(()=>{n++;el.textContent=n;if(n>=EARN.join){clearInterval(t);burst(el,10)}},45);
-  $('#go').onclick=()=>{S.tab='home';save();shell()};
+  let n=0;const el=$('#bc'),t=setInterval(()=>{n++;el.textContent=n;if(n>=EARN.join){clearInterval(t);burst(el,12)}},45);
+  $('#go').onclick=e=>wipe(()=>{S.tab='home';save();shell()},e,'#F3EBDD');
 }
 
 /* ============ main shell ============ */
 function shell(){
   view.innerHTML=`<div class="top">${wm('wm-s')}<div class="pill"><i class="d"></i><span id="cp">${S.coins}</span> coins</div></div><div class="page" id="page"></div>
   <nav class="tabs">${[['home','latte','Home'],['play','slot','Play'],['wallet','ticket','Wallet'],['near','pin','Nearby']].map(([k,i,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}"><span>${IMG(i)}</span>${l}</button>`).join('')}</nav>`;
-  $$('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;save();$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));page(true)});
+  $$('.tabs button').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
   page(true);
 }
-function page(anim){
-  stopGame();
-  const p=$('#page');p.innerHTML=({home:homeV,play:playV,wallet:walletV,near:nearV})[S.tab]();p.scrollTop=0;
-  if(anim)liftIn($$('[data-in]',p),60);
-  if(S.tab==='home'){const b=$('.bar i');if(b){b.style.transform='scaleX(0)';requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.transform=`scaleX(${b.dataset.v})`))}}
-  bind(p);
+const ORDER=['home','play','wallet','near'];
+let gdone=false;
+function goTab(k){const old=S.tab;if(k===old)return;S.tab=k;save();$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===k));page(true,Math.sign(ORDER.indexOf(k)-ORDER.indexOf(old)))}
+const HEAD={home:['Step 1 · Earn','Grab your first coins.','Do the task below and watch your balance grow.'],play:['Step 2 · Play','Play a quick game.','Win a few more coins. Three plays a day.'],wallet:['Step 3 · Save','Turn coins into a discount.','Pick one voucher and show it at the counter.'],near:['Step 4 · Visit','We say hello when you pass by.','Then come in, show your voucher and enjoy.']};
+function head(){const h=HEAD[S.tab];return `<div class="chip" data-in>${h[0]}</div><h1 class="ph" data-in>${h[1]}</h1><p class="sub" data-in style="margin-top:6px">${h[2]}</p>`}
+function bestTier(){let b=-1;TIERS.forEach((t,i)=>{if(usable(t))b=i});return b}
+function ctaFor(){
+  if(S.tab==='home'){
+    if(!S.igDone)return{t:`Follow on Instagram · +${EARN.ig} coins`,f:igSheet};
+    if(S.refs<EARN.refMax)return{t:`Invite a friend · +${EARN.ref} coins`,f:refSheet};
+    if(canPlay())return{t:'Play a game',f:()=>goTab('play')};
+    return{t:'See my discounts',f:()=>goTab('wallet')};
+  }
+  if(S.tab==='play'){
+    if(G&&G.type==='slot'&&!G.done&&!gdone)return{t:'Pull the lever',f:pull};
+    if(G&&G.type==='stop'&&!G.done)return{t:'Stop now',f:()=>$('#stp')&&$('#stp').click()};
+    if(gdone||!canPlay())return{t:'Spend coins in Wallet',f:()=>goTab('wallet')};
+    return{t:'Play Cafe slots',f:slotStart};
+  }
+  if(S.tab==='wallet'){const i=bestTier();if(i>=0)return{t:`Use my ${pctFor(TIERS[i])}% off`,f:()=>redeemSheet(i)};const nt=nextTier();return{t:nt?`Earn ${nt.c-S.coins} more coins`:'Earn coins',f:()=>goTab('home')}}
+  return lastShown?{t:'Open my wallet',f:()=>goTab('wallet')}:{t:'Walk toward the cafe (demo)',f:()=>{const r=$('#rg');if(r){r.value=250;setDist(250)}}};
+}
+function cta(){
+  let b=$('#cta');const fresh_=!b;if(!b){b=document.createElement('div');b.id='cta';b.className='ctabar';$('#view').appendChild(b)}
+  const c=ctaFor();b.innerHTML=`<button class="btn" type="button">${c.t}<span class="arr">→</span></button>`;b.firstChild.onclick=c.f;
+  if(fresh_)b.animate([{transform:'translateY(24px)',opacity:0},{transform:'none',opacity:1}],{duration:600,delay:300,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'backwards'});
+}
+function page(anim,dir=0){
+  stopGame();gdone=false;
+  const p=$('#page');
+  const draw=()=>{p.innerHTML=head()+({home:homeV,play:playV,wallet:walletV,near:nearV})[S.tab]();p.scrollTop=0;
+    if(anim)liftIn($$('[data-in]',p),60);
+    if(S.tab==='home'){const b=$('.bar i');if(b){b.style.transform='scaleX(0)';requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.transform=`scaleX(${b.dataset.v})`))}}
+    bind(p);if(S.tab==='near')bindNear();cta()};
+  if(dir&&p.firstElementChild){
+    p.animate([{opacity:1,transform:'none',filter:'blur(0)'},{opacity:0,transform:`translateX(${-dir*36}px)`,filter:'blur(6px)'}],{duration:190,easing:'ease-in',fill:'forwards'});
+    setTimeout(()=>{draw();p.getAnimations().forEach(a=>a.cancel());p.animate([{opacity:0,transform:`translateX(${dir*36}px)`,filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'})},200)
+  }else draw();
 }
 function homeV(){
   const nt=nextTier(),prev=[...TIERS].filter(t=>!(t.first&&S.welcomeUsed)&&t.c<=S.coins).pop(),lo=prev?prev.c:0,v=nt?Math.min(1,(S.coins-lo)/(nt.c-lo)):1;
@@ -312,8 +401,8 @@ function homeV(){
 }
 function bind(root){
   $$('[data-act]',root).forEach(b=>b.onclick=e=>{e.preventDefault();({
-    ig:igSheet,ref:refSheet,goplay:()=>{S.tab='play';save();$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='play'));page(true)},
-    reset:()=>{localStorage.removeItem(KEY);S=fresh();S.day=today();joinScreen()},
+    ig:igSheet,ref:refSheet,goplay:()=>goTab('play'),
+    reset:()=>{localStorage.removeItem(KEY);S=fresh();S.day=today();const c=$('#cta');c&&c.remove();joinScreen()},
     rules:rulesSheet,redeem:()=>redeemSheet(+b.dataset.i),slot:slotStart,stop:stopStart,geo:geoReal
   })[b.dataset.act]()});
 }
@@ -346,7 +435,7 @@ function canPlay(){return S.plays<EARN.playsPerDay}
 function payGame(want,why){const n=Math.max(0,Math.min(want,EARN.gameCoinsPerDay-S.gcoins));S.gcoins+=n;if(n>0)addCoins(n,why);else save();return n}
 function playV(){
   const left=EARN.playsPerDay-S.plays;
-  return `<h1 data-in style="font-size:28px;margin-top:14px">Two tiny games.</h1><p class="sub" data-in>${left} plays left today. Up to ${EARN.gameCoinsPerDay} game coins a day.</p>
+  return `<p class="sub" id="pl" data-in>${left} plays left today. Up to ${EARN.gameCoinsPerDay} game coins a day.</p>
   <div class="card gcard" data-in><div class="gi">${IMG('slot')}</div><div style="flex:1"><h3>Cafe slots</h3><p>Swipe down 3 times. Match to win.</p></div><button class="btn sm" data-act="slot" ${canPlay()?'':'disabled'}>Play</button></div>
   <div class="card gcard" data-in><div class="gi">${IMG('timer')}</div><div style="flex:1"><h3>Stop the number</h3><p>Stop it on 5.00. Closer wins more.</p></div><button class="btn sm" data-act="stop" ${canPlay()?'':'disabled'}>Play</button></div>
   <div id="arena"></div>`;
@@ -359,7 +448,7 @@ function slotStart(){
   G={type:'slot',out,i:0,busy:false,y:null};
   $('#arena').innerHTML=`<div class="machine" id="m"><div class="lever" id="lv"></div><div class="wins">${[0,1,2].map(k=>`<div class="win" id="w${k}"><span>?</span></div>`).join('')}</div>
     <div class="hint" id="hn">Swipe down</div><div class="dots"><i id="d0"></i><i id="d1"></i><i id="d2"></i></div></div><div class="res" id="rs"></div>`;
-  liftIn([$('#m')],0);$('#m').scrollIntoView({behavior:'smooth',block:'center'});
+  liftIn([$('#m')],0);$('#m').scrollIntoView({behavior:'smooth',block:'center'});cta();
   const m=$('#m');
   m.onpointerdown=e=>{G&&(G.y=e.clientY)};
   m.onpointermove=e=>{if(G&&G.y!=null){const d=Math.max(0,Math.min(60,e.clientY-G.y));$('#lv').style.transform=`scaleY(${1-d/150}) rotate(${d/12}deg)`}};
@@ -392,14 +481,14 @@ function stopStart(){
   $$('.gcard .btn').forEach(b=>b.disabled=true);
   G={type:'stop',t0:performance.now(),v:0,done:false};
   const loop=t=>{if(!G||G.done)return;const x=((t-G.t0)/1000*3.2)%20;G.v=x<=10?x:20-x;$('#nv').textContent=G.v.toFixed(2);$('#kn').style.left=`calc(${G.v*10}% - ${G.v*2.2}px)`;raf=requestAnimationFrame(loop)};
-  raf=requestAnimationFrame(loop);
+  raf=requestAnimationFrame(loop);cta();
   $('#stp').onclick=()=>{if(!G||G.done)return;G.done=true;cancelAnimationFrame(raf);const d=Math.abs(G.v-5);
     const w=d<=.05?5:d<=.1?3:d<=.3?2:d<=.5?1:0,n=payGame(w,'Stop the number');
     $('#nv').style.color=w?'var(--cherry)':'';$('#stp').disabled=true;
     $('#rs').innerHTML=`<b>${d<=.05?'Perfect':d<=.5?'Close':'Too far'}</b><span class="sub">Off by ${d.toFixed(2)} · ${n?`+${n} coins`:w?'Daily game limit reached':'no coins'}</span>`;
     liftIn([$('#rs')],0);if(n)burst($('#nv'),7);after()};
 }
-function after(){setTimeout(()=>{bump()},0);setTimeout(()=>{const l=EARN.playsPerDay-S.plays;const r=document.querySelector('.sub[data-in]');if(r)r.textContent=`${l} plays left today. Up to ${EARN.gameCoinsPerDay} game coins a day.`;$$('.gcard .btn').forEach(b=>b.disabled=!canPlay())},1800)}
+function after(){gdone=true;cta();setTimeout(()=>{bump()},0);setTimeout(()=>{const l=EARN.playsPerDay-S.plays;const r=document.querySelector('#pl');if(r)r.textContent=`${l} plays left today. Up to ${EARN.gameCoinsPerDay} game coins a day.`;$$('.gcard .btn').forEach(b=>b.disabled=!canPlay())},1800)}
 
 /* ============ wallet ============ */
 function walletV(){
@@ -438,7 +527,7 @@ function rulesSheet(){
 function haversine(a,b,c,d){const R=6371000,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 let msgI=0,lastShown=false;
 function nearV(){
-  return `<h1 data-in style="font-size:28px;margin-top:14px">A nudge when you pass by.</h1><p class="sub" data-in>Within ${GEO.radius} m of ${esc(CAFE.where)}, one friendly note. Max once a day, never 10 PM to 8 AM.</p>
+  return `<p class="sub" data-in>Within ${GEO.radius} m of ${esc(CAFE.where)}, one friendly note. Max once a day, never 10 PM to 8 AM.</p>
   <div class="map" data-in><div class="ring" style="width:260px;height:260px"></div><div class="ring" style="width:130px;height:130px"></div><div class="cafe"></div><div class="you" id="you"></div></div>
   <div class="card" data-in><div class="row"><span>Distance</span><span id="dst">—</span></div><input type="range" id="rg" min="40" max="900" value="700" step="10"><p class="fine" style="margin-top:4px">Drag to walk toward the cafe.</p></div>
   <button class="btn ghost" data-in data-act="geo" style="margin-top:14px">Use my real location</button><div id="nt"></div>`;
@@ -448,17 +537,17 @@ function setDist(d){
   $('#dst').textContent=d>=1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m';
   const hr=new Date().getHours(),quiet=hr>=GEO.quiet[0]||hr<GEO.quiet[1];
   const inside=d<=GEO.radius;
-  if(inside&&!lastShown){lastShown=true;const msg=MSGS[msgI++%MSGS.length](S.coins);
+  if(inside&&!lastShown){lastShown=true;setTimeout(cta,0);const msg=MSGS[msgI++%MSGS.length](S.coins);
     $('#nt').innerHTML=`<div class="phone"><div class="ic">${IMG('cup')}</div><div><small>${esc(CAFE.name)} · now</small><p>${esc(msg)}</p></div></div>${quiet?'<p class="fine">It is quiet hours (10 PM to 8 AM): in real life this would be held until morning.</p>':''}`;
     liftIn($$('.phone',$('#nt')),0)}
-  if(!inside){lastShown=false;$('#nt').innerHTML=''}
+  if(!inside&&lastShown){lastShown=false;$('#nt').innerHTML='';setTimeout(cta,0)}
 }
 function bindNear(){const r=$('#rg');if(!r)return;lastShown=false;r.oninput=()=>setDist(+r.value);setDist(+r.value)}
 function geoReal(){
   if(!navigator.geolocation){toast('Location not available');return}
   navigator.geolocation.getCurrentPosition(p=>{const d=haversine(p.coords.latitude,p.coords.longitude,CAFE.lat,CAFE.lng);$('#rg').value=Math.min(900,d);setDist(d);toast('Used your location (not stored)')},()=>toast('Location blocked. Use the slider.'),{timeout:8000});
 }
-const _page=page;page=function(a){_page(a);if(S.tab==='near')bindNear()};
+
 
 /* ============ boot ============ */
 if(S.joined){shell()}else{joinScreen()}
