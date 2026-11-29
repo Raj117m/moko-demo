@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F3EBDD">
+<meta name="theme-color" content="#F1E9DA">
 <title>Third Place Brew · Free Wi-Fi</title>
 <style>
 :root{
-  --bg:#F3EBDD; --card:#FBF6EC; --brown:#3B2A20; --wood:#8A6A4B; --line:#E2D6C0; --mute:#8C7B68;
+  --bg:#F1E9DA; --card:#FAF5EA; --brown:#3A2A1F; --wood:#A47B54; --line:#DDD0B8; --mute:#8A7A66; --gold:#C8A15B; --sage:#6E7355;
   --cherry:#D2042D; --cherry-d:#A80324; --ease:cubic-bezier(.22,1,.36,1); --pop:cubic-bezier(.34,1.56,.64,1);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -65,32 +65,32 @@ form{display:flex;flex-direction:column;gap:12px;margin-top:14px}
 /* main */
 .top{display:flex;justify-content:space-between;align-items:center;padding:20px 22px 8px}
 .pill{background:var(--card);border-radius:999px;padding:9px 15px;font-weight:600;font-size:15px;display:flex;gap:7px;align-items:center;box-shadow:0 6px 16px rgba(59,42,32,.08)}
-.pill .d{width:14px;height:14px;border-radius:50%;background:var(--cherry)}
+.pill .d{width:14px;height:14px;border-radius:50%;background:var(--gold)}
 .page{flex:1;overflow-y:auto;padding:6px 22px 100px}
 .card{background:var(--card);border-radius:22px;padding:18px;margin-top:14px;box-shadow:0 8px 22px rgba(59,42,32,.07)}
 .hero{background:var(--brown);color:#F3EBDD;border-radius:26px;padding:22px;margin-top:10px;position:relative;overflow:hidden}
 .hero .n{font-size:58px;font-weight:200;letter-spacing:-2px;line-height:1}
 .hero .eyebrow{color:#cdb99c}
 .bar{height:6px;border-radius:6px;background:rgba(243,235,221,.18);margin-top:16px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--cherry);border-radius:6px;transform-origin:left;transition:transform .9s var(--ease)}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:6px;transform-origin:left;transition:transform .9s var(--ease)}
 .hero p{font-size:13px;color:#cdb99c;margin-top:9px}
 .hero .g{position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:var(--cherry);opacity:.9;filter:blur(2px)}
 .task{display:flex;align-items:center;gap:13px;padding:14px 0;border-bottom:1px solid var(--line)}
 .task:last-child{border:0;padding-bottom:2px}.task:first-of-type{padding-top:2px}
 .task .ic{width:38px;height:38px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:18px;flex:none}
 .task .t{flex:1;font-size:15px;font-weight:600}.task .t small{display:block;font-weight:400;color:var(--mute);font-size:12px;margin-top:2px}
-.tag{font-size:12px;font-weight:700;color:var(--cherry)}
+.tag{font-size:13px;font-weight:700;color:var(--sage);white-space:nowrap}
 .done{color:var(--mute);font-weight:600;font-size:13px}
 h2{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--wood);font-weight:600;margin:24px 2px 0}
 .tabs{position:absolute;left:14px;right:14px;bottom:14px;background:var(--brown);border-radius:24px;display:flex;padding:6px;box-shadow:0 18px 40px rgba(59,42,32,.35);z-index:5}
 .tabs button{flex:1;padding:11px 0;border-radius:18px;color:#cdb99c;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .35s var(--ease)}
 .tabs button span{font-size:18px;line-height:1}
-.tabs button.on{background:var(--cherry);color:#fff}
+.tabs button.on{background:var(--bg);color:var(--brown)}
 /* games */
 .gcard{display:flex;gap:14px;align-items:center}
 .gcard .gi{width:56px;height:56px;border-radius:18px;background:var(--bg);display:grid;place-items:center;font-size:28px}
 .gcard h3{font-size:17px;font-weight:600}.gcard p{font-size:13px;color:var(--mute);margin-top:3px;line-height:1.35}
-.machine{background:var(--cherry);border-radius:28px;padding:18px;margin-top:18px;touch-action:none;user-select:none;position:relative;box-shadow:0 18px 40px rgba(210,4,45,.3)}
+.machine{background:#5A4332;border-radius:28px;padding:18px;margin-top:18px;touch-action:none;user-select:none;position:relative;box-shadow:0 18px 40px rgba(58,42,31,.35)}
 .wins{display:flex;gap:10px;background:#fff;border-radius:18px;padding:10px;overflow:hidden}
 .win{flex:1;height:96px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:46px;overflow:hidden}
 .win span{display:block;transition:filter .2s}
@@ -103,7 +103,7 @@ h2{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--wood);
 .num{font-size:84px;font-weight:200;letter-spacing:-3px;text-align:center;margin-top:16px;font-variant-numeric:tabular-nums}
 .target{text-align:center;margin-top:6px;font-size:14px;color:var(--mute)}.target b{color:var(--cherry);font-size:20px}
 .track{height:10px;background:var(--line);border-radius:10px;margin:20px 2px;position:relative}
-.track i{position:absolute;top:-6px;width:22px;height:22px;border-radius:50%;background:var(--cherry);left:0;box-shadow:0 4px 12px rgba(210,4,45,.4)}
+.track i{position:absolute;top:-6px;width:22px;height:22px;border-radius:50%;background:var(--gold);left:0;box-shadow:0 4px 12px rgba(58,42,31,.35)}
 .track u{position:absolute;top:-8px;bottom:-8px;left:50%;width:2px;background:var(--brown)}
 .res{text-align:center;margin-top:16px}.res b{font-size:30px;font-weight:300;display:block}
 /* wallet */
@@ -113,7 +113,7 @@ h2{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--wood);
 .tier .c{flex:1;font-size:13px;color:var(--mute)}.tier .c b{display:block;font-size:15px;color:var(--brown);font-weight:600}
 .tier.lock{opacity:.5}
 .row{display:flex;justify-content:space-between;padding:9px 0;font-size:14px;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row span:last-child{font-weight:600}
-.row .pl{color:var(--cherry)}
+.row .pl{color:var(--sage)}
 /* sheet */
 #sheetbg{position:absolute;inset:0;background:rgba(59,42,32,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
 #sheetbg.on{opacity:1;pointer-events:auto}
@@ -124,7 +124,7 @@ h2{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--wood);
 .bill{display:flex;gap:10px;margin-top:16px}
 .bill input{flex:1;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;font-size:18px;outline:none}
 .ticket{background:var(--card);border-radius:20px;padding:18px;margin-top:16px;position:relative;border:1.5px dashed var(--wood)}
-.ticket .big{font-size:44px;font-weight:200;color:var(--cherry);letter-spacing:-1px}
+.ticket .big{font-size:44px;font-weight:200;color:var(--brown);letter-spacing:-1px}
 .stamp{position:absolute;right:16px;top:16px;border:2.5px solid var(--cherry);color:var(--cherry);border-radius:8px;padding:3px 10px;font-weight:800;letter-spacing:2px;font-size:13px;transform:rotate(-10deg) scale(1);opacity:0}
 .stamp.in{animation:stamp .5s var(--pop) forwards}
 @keyframes stamp{0%{opacity:0;transform:rotate(-10deg) scale(2.4)}100%{opacity:.9;transform:rotate(-10deg) scale(1)}}
@@ -167,15 +167,16 @@ input[type=range]{width:100%;accent-color:var(--cherry);margin-top:14px}
 .hero .big{position:absolute;right:6px;top:8px;width:120px;height:120px;animation:bob 5s ease-in-out infinite}
 .hero .big .ico{filter:drop-shadow(0 14px 14px rgba(0,0,0,.4))}
 .screen.join{padding:0}
-.redhero{background:var(--cherry);color:#fff;padding:22px 24px 40px;border-radius:0 0 34px 34px;position:relative;flex:none}
+.redhero{background:var(--brown);color:#fff;padding:22px 24px 40px;border-radius:0 0 34px 34px;position:relative;flex:none}
 .rh-top{display:flex;justify-content:space-between;align-items:flex-start}
-.wm-w{color:#fff}.wm-w i{color:#ffd0d8}
+.wm-w{color:#fff}.wm-w i{color:#d9c29a}
 .skip{background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:9px 14px;font-size:13px;font-weight:600;backdrop-filter:none;transition:transform .3s var(--pop)}
 .skip:active{transform:scale(.94)}
-.wh{color:#fff}.eyebrow.wh{color:#ffd0d8;margin-top:22px}
+.wh{color:#fff}.eyebrow.wh{color:#d9c29a;margin-top:22px}
 .redhero h1{font-size:40px;font-weight:300;margin-top:8px;letter-spacing:-1.5px;line-height:1.05}
-.redhero h1 em{color:#FBF6EC;font-weight:600;font-style:normal;background:linear-gradient(transparent 62%,rgba(59,42,32,.35) 62%)}
-.wsub{color:#ffe4e8;font-size:15px;margin-top:10px;line-height:1.4;max-width:300px}
+.redhero h1 em{color:#E2BF7C;font-weight:600;font-style:normal}
+.redhero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:repeating-linear-gradient(90deg,#B8924F 0 5px,#D6B472 5px 9px);border-radius:0 0 34px 34px;opacity:.9}
+.wsub{color:#e6d9bf;font-size:15px;margin-top:10px;line-height:1.4;max-width:300px}
 .redhero .scene{height:200px;margin:10px 0 0;flex:none}
 .redhero .sc.a{width:132px;top:0;margin-left:-66px}.redhero .sc.b{width:92px;left:0;top:72px}.redhero .sc.c{width:86px;right:0;top:46px}
 .redhero .sc.d{width:68px;left:24%;top:130px}.redhero .sc.e{width:72px;right:22%;top:126px}.redhero .sc.f{width:54px;left:6%;top:0}
@@ -186,12 +187,12 @@ input[type=range]{width:100%;accent-color:var(--cherry);margin-top:14px}
 .screen.dark{background:var(--brown);color:#F3EBDD}
 .dark .wifi i{border-color:#F3EBDD transparent transparent transparent}
 .dark .sub{color:#cdb99c}
-.screen.red{background:var(--cherry);color:#fff}
+.screen.red{background:var(--sage);color:#fff}
 .red .bigcoin{color:#fff;font-size:96px}
-.red .eyebrow{color:#ffd0d8}
+.red .eyebrow{color:#e6e2c6}
 .vcard{background:var(--card);color:var(--brown);border-radius:24px;padding:20px 26px;transform:rotate(-4deg);position:relative;margin-top:14px;box-shadow:0 24px 40px rgba(0,0,0,.25);text-align:left}
 .vcard:before{content:"First order";position:absolute;right:-14px;top:-14px;background:var(--brown);color:#F3EBDD;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:7px 12px;border-radius:10px;transform:rotate(8deg)}
-.vcard b{display:block;font-size:44px;font-weight:300;color:var(--cherry);letter-spacing:-1.5px}.vcard span{font-size:13px;color:var(--mute)}
+.vcard b{display:block;font-size:44px;font-weight:300;color:var(--brown);letter-spacing:-1.5px}.vcard span{font-size:13px;color:var(--mute)}
 .btn.cream{background:#FBF6EC;color:var(--cherry);box-shadow:0 12px 26px rgba(0,0,0,.25)}
 .wipe{position:absolute;width:2400px;height:2400px;border-radius:50%;z-index:40;pointer-events:none;transform:translate(-50%,-50%) scale(0)}
 .chip{display:inline-block;background:var(--brown);color:#F3EBDD;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:7px 12px;border-radius:999px;margin-top:14px}
@@ -201,6 +202,15 @@ h1.ph{font-size:30px;margin-top:12px}
 .ctabar .arr{font-size:20px;line-height:1}
 .page{padding-bottom:190px}
 .fine{font-size:12px}
+.link{background:none;color:var(--mute);font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:10px;margin:2px auto 0;display:block}
+.consent{display:flex;gap:12px;align-items:flex-start;font-size:13px;color:var(--mute);line-height:1.4;margin:4px 2px 2px;cursor:pointer}
+.consent input{appearance:none;flex:none;width:44px;height:26px;border-radius:26px;background:var(--line);position:relative;transition:background .3s;margin-top:-2px}
+.consent input:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(58,42,31,.3);transition:transform .35s var(--pop)}
+.consent input:checked{background:var(--sage)}.consent input:checked:after{transform:translateX(18px)}
+.task[data-act],.gcard[data-act],.tier[data-act]{cursor:pointer;transition:transform .3s var(--pop)}
+.task[data-act]:active,.gcard[data-act]:active,.tier[data-act]:active{transform:scale(.98)}
+.tier.pick .p{color:var(--sage)}
+.card.gcard.off{opacity:.5;pointer-events:none}
 </style>
 </head>
 <body>
@@ -219,18 +229,9 @@ const EARN = {join:20, ig:10, ref:10, refMax:3, playsPerDay:3, gameCoinsPerDay:1
 const TIERS = [                            // one voucher per bill, no stacking
   {c:20, p:20, first:true}, {c:30, p:5}, {c:60, p:10}, {c:100, p:15}, {c:150, p:20}, {c:200, p:25}
 ];
-const GEO = {radius:300, quiet:[22,8]};    // metres; no alerts 10 PM to 8 AM
-const MSGS = [
-  c => `Gulab jamun khaya? Ab thodi coffee bhi try karo. Hum bas ek gali door hain. ☕`,
-  c => `Aapke ${c} coins wait kar rahe hain. Aur Wi-Fi bhi. Aa jao, kaam ho jayega.`,
-  c => `Chai ho jaye? Nahi? Cold brew ho jaye. 😌`,
-  c => `Laptop ko charge chahiye, aapko coffee. Block 2 mein dono milte hain.`,
-  c => `Ek chhota break banta hai. Hum table rakhenge, aap bas aao.`
-];
-
 /* ============ state ============ */
 const KEY='tpb_v8';
-const fresh=()=>({joined:false,name:'',phone:'',email:'',dob:'',igHandle:'',igDone:false,refs:0,coins:0,welcomeUsed:false,day:'',plays:0,gcoins:0,hist:[],tab:'home'});
+const fresh=()=>({geo:false,joined:false,name:'',phone:'',email:'',dob:'',igHandle:'',igDone:false,refs:0,coins:0,welcomeUsed:false,day:'',plays:0,gcoins:0,hist:[],tab:'home'});
 let S; try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const today=()=>new Date().toISOString().slice(0,10);
@@ -274,11 +275,11 @@ const IMG=(n,c='ico')=>`<img class="${c}" src="img/${n}.png" alt="" draggable="f
 const wm=(cls='')=>`<div class="wordmark ${cls}"><b>Third</b><i>Place Brew</i></div>`;
 
 /* ============ screen 1: join ============ */
-const SAMPLE={name:'Aarav Shah',phone:'9876543210',email:'aarav@example.com',dob:'1995-08-15'};
+const SAMPLE={name:'Aarav Shah',phone:'9876543210',email:'aarav@example.com',dob:'1995-08-15',geo:true};
 function joinScreen(){
   view.innerHTML=`<div class="screen join">
     <div class="redhero">
-      <div class="rh-top">${wm('wm-w')}<button class="skip" id="skip" type="button">Demo: skip form →</button></div>
+      <div class="rh-top">${wm('wm-w')}</div>
       <div class="eyebrow wh" data-in>Free Wi-Fi · ${esc(CAFE.where)}</div>
       <h1 data-in>Free Wi-Fi.<br><em>Free coins.</em></h1>
       <p class="wsub" data-in>Join in 20 seconds. Get 20% off your first order.</p>
@@ -295,9 +296,10 @@ function joinScreen(){
         <div class="fld" id="f-phone"><label>Mobile number</label><input name="phone" inputmode="numeric" maxlength="10" autocomplete="tel-national" value="${esc(S.phone)}"></div>
         <div class="fld" id="f-email"><label>Email</label><input name="email" type="email" autocomplete="email" value="${esc(S.email)}"></div>
         <div class="fld" id="f-dob"><label>Birthday</label><input name="dob" type="date" max="${today()}" value="${esc(S.dob)}"></div>
+        <label class="consent"><input type="checkbox" name="geo" ${S.geo?'checked':''}><span>Send me a quiet hello when I am near the cafe. Optional, and you can switch it off any time.</span></label>
         <div class="err" id="err"></div>
-        <button class="btn" type="submit">Connect and claim 20 coins →</button>
-        <button class="btn ghost" type="button" id="demo">Demo: continue with sample details</button>
+        <button class="btn" type="submit">Connect and claim 20 coins</button>
+        <button class="link" type="button" id="demo">Demo: continue with sample details</button>
       </form>
       <p class="fine" data-in>All four are needed to join. Your birthday is used for one birthday message a year. Nothing else.</p>
     </div></div>`;
@@ -305,11 +307,11 @@ function joinScreen(){
   const scr=$('.screen',view),sc=$$('.sc',view);
   scr.addEventListener('scroll',()=>{const y=scr.scrollTop;sc.forEach(e=>e.style.translate=`0 ${y*(+e.dataset.p)*.25}px`)},{passive:true});
   document.onpointermove=e=>{const yy=(e.clientY/innerHeight-.5);sc.forEach(el=>el.style.marginTop=(yy*10*(+el.dataset.p))+'px')};
-  const go=ev=>wipe(connecting,ev,'#3B2A20');
+  const go=ev=>wipe(connecting,ev,'#3A2A1F');
   const useSample=ev=>{Object.assign(S,SAMPLE);save();go(ev)};
-  $('#skip').onclick=useSample;$('#demo').onclick=useSample;
+  $('#demo').onclick=useSample;
   $('#jf').onsubmit=e=>{e.preventDefault();
-    const f=new FormData(e.target),v={name:(f.get('name')||'').trim(),phone:(f.get('phone')||'').trim(),email:(f.get('email')||'').trim(),dob:f.get('dob')||''};
+    const f=new FormData(e.target),v={name:(f.get('name')||'').trim(),phone:(f.get('phone')||'').trim(),email:(f.get('email')||'').trim(),dob:f.get('dob')||'',geo:!!f.get('geo')};
     const bad={name:v.name.length<2,phone:!/^[6-9]\d{9}$/.test(v.phone),email:!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.email),dob:!v.dob||v.dob>today()};
     ['name','phone','email','dob'].forEach(k=>$('#f-'+k).classList.toggle('bad',bad[k]));
     const first=Object.keys(bad).find(k=>bad[k]);
@@ -321,62 +323,52 @@ function connecting(){
   view.innerHTML=`<div class="screen dark"><div class="center"><div class="wifi"><i></i><i></i><i></i><u></u></div><h1 style="font-size:28px" id="ct">Connecting…</h1><p class="sub" style="margin:0">${esc(CAFE.name)} · Guest</p></div></div>`;
   liftIn($$('.center > *',view),90);
   setTimeout(()=>{$('#ct').textContent='Connected.';$('.wifi').animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.34,1.56,.64,1)'})},1400);
-  setTimeout(()=>wipe(reward,null,'#D2042D'),2200);
+  setTimeout(()=>wipe(reward,null,'#6E7355'),2200);
 }
 function reward(){
   S.joined=true;S.coins=0;S.hist=[];addCoins(EARN.join,'Joined Wi-Fi');
   view.innerHTML=`<div class="screen red"><div class="center">
     <div class="eyebrow" data-in>Welcome, ${esc(S.name.split(' ')[0])}</div>
     <div class="bigcoin" id="bc" data-in>0</div>
-    <div data-in style="font-weight:600">coins just landed in your wallet</div>
+    <div data-in style="font-weight:600">coins are in your wallet</div>
     <div class="vcard" data-in><b>20% off</b><span>Applied to your first order. Show this at the counter.</span></div>
-    <button class="btn cream" id="go" data-in style="margin-top:22px">Show me what to do next →</button></div></div>`;
+    <button class="btn cream" id="go" data-in style="margin-top:22px">Continue</button></div></div>`;
   liftIn($$('[data-in]',view),120);
   let n=0;const el=$('#bc'),t=setInterval(()=>{n++;el.textContent=n;if(n>=EARN.join){clearInterval(t);burst(el,12)}},45);
-  $('#go').onclick=e=>wipe(()=>{S.tab='home';save();shell()},e,'#F3EBDD');
+  $('#go').onclick=e=>wipe(()=>{S.tab='home';save();shell()},e,'#F1E9DA');
 }
 
 /* ============ main shell ============ */
 function shell(){
   view.innerHTML=`<div class="top">${wm('wm-s')}<div class="pill"><i class="d"></i><span id="cp">${S.coins}</span> coins</div></div><div class="page" id="page"></div>
-  <nav class="tabs">${[['home','latte','Home'],['play','slot','Play'],['wallet','ticket','Wallet'],['near','pin','Nearby']].map(([k,i,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}"><span>${IMG(i)}</span>${l}</button>`).join('')}</nav>`;
+  <nav class="tabs">${[['home','latte','Home'],['play','slot','Play'],['wallet','ticket','Wallet']].map(([k,i,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}"><span>${IMG(i)}</span>${l}</button>`).join('')}</nav>`;
   $$('.tabs button').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
   page(true);
 }
-const ORDER=['home','play','wallet','near'];
+const ORDER=['home','play','wallet'];
 let gdone=false;
 function goTab(k){const old=S.tab;if(k===old)return;S.tab=k;save();$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===k));page(true,Math.sign(ORDER.indexOf(k)-ORDER.indexOf(old)))}
-const HEAD={home:['Step 1 · Earn','Grab your first coins.','Do the task below and watch your balance grow.'],play:['Step 2 · Play','Play a quick game.','Win a few more coins. Three plays a day.'],wallet:['Step 3 · Save','Turn coins into a discount.','Pick one voucher and show it at the counter.'],near:['Step 4 · Visit','We say hello when you pass by.','Then come in, show your voucher and enjoy.']};
+const HEAD={home:['Step 2 · Earn','Collect your first coins.','Tap a task below. Every coin counts toward a discount.'],play:['Step 3 · Play','Play a quick game.','Match or stop on target for a few more coins.'],wallet:['Step 4 · Save','Turn coins into a discount.','Choose a voucher and show it at the counter.']};
 function head(){const h=HEAD[S.tab];return `<div class="chip" data-in>${h[0]}</div><h1 class="ph" data-in>${h[1]}</h1><p class="sub" data-in style="margin-top:6px">${h[2]}</p>`}
 function bestTier(){let b=-1;TIERS.forEach((t,i)=>{if(usable(t))b=i});return b}
 function ctaFor(){
-  if(S.tab==='home'){
-    if(!S.igDone)return{t:`Follow on Instagram · +${EARN.ig} coins`,f:igSheet};
-    if(S.refs<EARN.refMax)return{t:`Invite a friend · +${EARN.ref} coins`,f:refSheet};
-    if(canPlay())return{t:'Play a game',f:()=>goTab('play')};
-    return{t:'See my discounts',f:()=>goTab('wallet')};
-  }
-  if(S.tab==='play'){
-    if(G&&G.type==='slot'&&!G.done&&!gdone)return{t:'Pull the lever',f:pull};
-    if(G&&G.type==='stop'&&!G.done)return{t:'Stop now',f:()=>$('#stp')&&$('#stp').click()};
-    if(gdone||!canPlay())return{t:'Spend coins in Wallet',f:()=>goTab('wallet')};
-    return{t:'Play Cafe slots',f:slotStart};
-  }
-  if(S.tab==='wallet'){const i=bestTier();if(i>=0)return{t:`Use my ${pctFor(TIERS[i])}% off`,f:()=>redeemSheet(i)};const nt=nextTier();return{t:nt?`Earn ${nt.c-S.coins} more coins`:'Earn coins',f:()=>goTab('home')}}
-  return lastShown?{t:'Open my wallet',f:()=>goTab('wallet')}:{t:'Walk toward the cafe (demo)',f:()=>{const r=$('#rg');if(r){r.value=250;setDist(250)}}};
+  if(S.tab==='wallet'){const i=bestTier();if(i>=0)return{t:`Use my ${pctFor(TIERS[i])}% off`,f:()=>redeemSheet(i)}}
+  return null;
 }
 function cta(){
-  let b=$('#cta');const fresh_=!b;if(!b){b=document.createElement('div');b.id='cta';b.className='ctabar';$('#view').appendChild(b)}
-  const c=ctaFor();b.innerHTML=`<button class="btn" type="button">${c.t}<span class="arr">→</span></button>`;b.firstChild.onclick=c.f;
+  let b=$('#cta');const c=ctaFor();
+  if(!c){if(b)b.remove();return}
+  const fresh_=!b;if(!b){b=document.createElement('div');b.id='cta';b.className='ctabar';$('#view').appendChild(b)}
+  b.innerHTML=`<button class="btn" type="button">${c.t}</button>`;b.firstChild.onclick=c.f;
   if(fresh_)b.animate([{transform:'translateY(24px)',opacity:0},{transform:'none',opacity:1}],{duration:600,delay:300,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'backwards'});
 }
 function page(anim,dir=0){
   stopGame();gdone=false;
   const p=$('#page');
-  const draw=()=>{p.innerHTML=head()+({home:homeV,play:playV,wallet:walletV,near:nearV})[S.tab]();p.scrollTop=0;
+  const draw=()=>{p.innerHTML=head()+({home:homeV,play:playV,wallet:walletV})[S.tab]();p.scrollTop=0;
     if(anim)liftIn($$('[data-in]',p),60);
     if(S.tab==='home'){const b=$('.bar i');if(b){b.style.transform='scaleX(0)';requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.transform=`scaleX(${b.dataset.v})`))}}
-    bind(p);if(S.tab==='near')bindNear();cta()};
+    bind(p);cta()};
   if(dir&&p.firstElementChild){
     p.animate([{opacity:1,transform:'none',filter:'blur(0)'},{opacity:0,transform:`translateX(${-dir*36}px)`,filter:'blur(6px)'}],{duration:190,easing:'ease-in',fill:'forwards'});
     setTimeout(()=>{draw();p.getAnimations().forEach(a=>a.cancel());p.animate([{opacity:0,transform:`translateX(${dir*36}px)`,filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'})},200)
@@ -384,16 +376,16 @@ function page(anim,dir=0){
 }
 function homeV(){
   const nt=nextTier(),prev=[...TIERS].filter(t=>!(t.first&&S.welcomeUsed)&&t.c<=S.coins).pop(),lo=prev?prev.c:0,v=nt?Math.min(1,(S.coins-lo)/(nt.c-lo)):1;
-  const taskIg=S.igDone?`<span class="done">Done</span>`:`<button class="btn sm" data-act="ig">+${EARN.ig}</button>`;
+  const tk=(img,t,sm,act,tag)=>`<div class="task" ${act?`data-act="${act}"`:''}><div class="ic">${IMG(img)}</div><div class="t">${t}<small>${sm}</small></div>${tag}</div>`;
   return `<div class="hero" data-in><div class="big">${IMG('coins')}</div><div class="eyebrow">Your coins</div><div class="n">${S.coins}</div>
     <div class="bar"><i data-v="${v}"></i></div>
     <p>${nt?`${nt.c-S.coins} more coins for ${pctFor(nt)}% off`:'You are at the top tier: 25% off'}</p></div>
-  <h2 data-in>Earn more</h2>
+  <h2 data-in>Ways to earn</h2>
   <div class="card" data-in>
-    <div class="task"><div class="ic">${IMG('wifi')}</div><div class="t">Joined the Wi-Fi<small>Name, mobile, email, birthday</small></div><span class="done">+${EARN.join} ✓</span></div>
-    <div class="task"><div class="ic">${IMG('phone')}</div><div class="t">Follow us on Instagram<small>Link your ID, then follow</small></div>${taskIg}</div>
-    <div class="task"><div class="ic">${IMG('coin')}</div><div class="t">Invite a friend<small>${S.refs}/${EARN.refMax} joined</small></div>${S.refs>=EARN.refMax?'<span class="done">Max</span>':`<button class="btn sm" data-act="ref">+${EARN.ref}</button>`}</div>
-    <div class="task"><div class="ic">${IMG('slot')}</div><div class="t">Play a game<small>${EARN.playsPerDay-S.plays} plays left today</small></div><button class="btn sm ghost" data-act="goplay">Play</button></div>
+    ${tk('wifi','Joined the Wi-Fi','Name, mobile, email, birthday','',`<span class="done">+${EARN.join} ✓</span>`)}
+    ${tk('phone','Follow us on Instagram','Link your ID, then follow',S.igDone?'':'ig',S.igDone?'<span class="done">Done ✓</span>':`<span class="tag">+${EARN.ig} ›</span>`)}
+    ${tk('coin','Invite a friend',`${S.refs}/${EARN.refMax} joined`,S.refs>=EARN.refMax?'':'ref',S.refs>=EARN.refMax?'<span class="done">Max ✓</span>':`<span class="tag">+${EARN.ref} ›</span>`)}
+    ${tk('slot','Play a game',`${EARN.playsPerDay-S.plays} plays left today`,canPlay()?'goplay':'',canPlay()?'<span class="tag">Play ›</span>':'<span class="done">Tomorrow</span>')}
   </div>
   <h2 data-in>Recent</h2>
   <div class="card" data-in>${S.hist.length?S.hist.slice(0,5).map(h=>`<div class="row"><span>${esc(h.why)}</span><span class="${h.n>0?'pl':''}">${h.n>0?'+':''}${h.n}</span></div>`).join(''):'<p class="sub" style="margin:0">Nothing yet.</p>'}</div>
@@ -403,7 +395,7 @@ function bind(root){
   $$('[data-act]',root).forEach(b=>b.onclick=e=>{e.preventDefault();({
     ig:igSheet,ref:refSheet,goplay:()=>goTab('play'),
     reset:()=>{localStorage.removeItem(KEY);S=fresh();S.day=today();const c=$('#cta');c&&c.remove();joinScreen()},
-    rules:rulesSheet,redeem:()=>redeemSheet(+b.dataset.i),slot:slotStart,stop:stopStart,geo:geoReal
+    rules:rulesSheet,redeem:()=>redeemSheet(+b.dataset.i),slot:slotStart,stop:stopStart
   })[b.dataset.act]()});
 }
 
@@ -436,8 +428,8 @@ function payGame(want,why){const n=Math.max(0,Math.min(want,EARN.gameCoinsPerDay
 function playV(){
   const left=EARN.playsPerDay-S.plays;
   return `<p class="sub" id="pl" data-in>${left} plays left today. Up to ${EARN.gameCoinsPerDay} game coins a day.</p>
-  <div class="card gcard" data-in><div class="gi">${IMG('slot')}</div><div style="flex:1"><h3>Cafe slots</h3><p>Swipe down 3 times. Match to win.</p></div><button class="btn sm" data-act="slot" ${canPlay()?'':'disabled'}>Play</button></div>
-  <div class="card gcard" data-in><div class="gi">${IMG('timer')}</div><div style="flex:1"><h3>Stop the number</h3><p>Stop it on 5.00. Closer wins more.</p></div><button class="btn sm" data-act="stop" ${canPlay()?'':'disabled'}>Play</button></div>
+  <div class="card gcard ${canPlay()?'':'off'}" data-act="slot" data-in><div class="gi">${IMG('slot')}</div><div style="flex:1"><h3>Cafe slots</h3><p>Swipe down 3 times. Match to win.</p></div><span class="tag">Play ›</span></div>
+  <div class="card gcard ${canPlay()?'':'off'}" data-act="stop" data-in><div class="gi">${IMG('timer')}</div><div style="flex:1"><h3>Stop the number</h3><p>Stop it on 5.00. Closer wins more.</p></div><span class="tag">Play ›</span></div>
   <div id="arena"></div>`;
 }
 const SYM=['cup','latte','croissant','cake','cookie','donut'];const sym=k=>IMG(SYM[k]);
@@ -447,14 +439,13 @@ function slotStart(){
   if(r<.05){const s=rnd(6);out=[s,s,s]}else if(r<.33){const s=rnd(6),o=(s+1+rnd(5))%6,i=rnd(3);out=[s,s,s];out[i]=o}else{const a=rnd(6),b=(a+1+rnd(5))%6;let c;do{c=rnd(6)}while(c===a||c===b);out=[a,b,c]}
   G={type:'slot',out,i:0,busy:false,y:null};
   $('#arena').innerHTML=`<div class="machine" id="m"><div class="lever" id="lv"></div><div class="wins">${[0,1,2].map(k=>`<div class="win" id="w${k}"><span>?</span></div>`).join('')}</div>
-    <div class="hint" id="hn">Swipe down</div><div class="dots"><i id="d0"></i><i id="d1"></i><i id="d2"></i></div></div><div class="res" id="rs"></div>`;
-  liftIn([$('#m')],0);$('#m').scrollIntoView({behavior:'smooth',block:'center'});cta();
+    <div class="hint" id="hn">Swipe down or tap</div><div class="dots"><i id="d0"></i><i id="d1"></i><i id="d2"></i></div></div><div class="res" id="rs"></div>`;
+  liftIn([$('#m')],0);$('#m').scrollIntoView({behavior:'smooth',block:'center'});
   const m=$('#m');
   m.onpointerdown=e=>{G&&(G.y=e.clientY)};
   m.onpointermove=e=>{if(G&&G.y!=null){const d=Math.max(0,Math.min(60,e.clientY-G.y));$('#lv').style.transform=`scaleY(${1-d/150}) rotate(${d/12}deg)`}};
-  m.onpointerup=m.onpointercancel=e=>{if(G&&G.y!=null&&e.clientY-G.y>30)pull();if(G)G.y=null;$('#lv').style.transform=''};
-  $$('.gcard .btn').forEach(b=>b.disabled=true);
-}
+  m.onpointerup=m.onpointercancel=e=>{if(G&&G.y!=null&&(e.clientY-G.y>30||Math.abs(e.clientY-G.y)<6))pull();if(G)G.y=null;$('#lv').style.transform=''};
+  }
 document.addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&G&&G.type==='slot'){e.preventDefault();pull()}});
 function pull(){
   if(!G||G.type!=='slot'||G.busy||G.i>2)return;G.busy=true;const k=G.i,w=$('#w'+k);w.classList.add('spin');
@@ -463,7 +454,7 @@ function pull(){
   setTimeout(()=>{clearInterval(sp);w.classList.remove('spin');w.firstElementChild.innerHTML=sym(G.out[k]);
     w.firstElementChild.animate([{transform:'scale(.6)'},{transform:'scale(1)'}],{duration:400,easing:'cubic-bezier(.34,1.56,.64,1)'});
     $('#d'+k).classList.add('on');G.i++;G.busy=false;
-    $('#hn').textContent=G.i<3?'Swipe down':'';
+    $('#hn').textContent=G.i<3?'Swipe down or tap':'';
     if(G.i===3)slotEnd()},650);
 }
 function slotEnd(){
@@ -478,28 +469,27 @@ function stopStart(){
   $('#arena').innerHTML=`<div class="card" id="sg"><div class="target">Target <b>5.00</b></div><div class="num" id="nv">0.00</div>
     <div class="track"><u></u><i id="kn"></i></div><button class="btn" id="stp">Stop</button><div class="res" id="rs"></div></div>`;
   liftIn([$('#sg')],0);$('#sg').scrollIntoView({behavior:'smooth',block:'center'});
-  $$('.gcard .btn').forEach(b=>b.disabled=true);
   G={type:'stop',t0:performance.now(),v:0,done:false};
   const loop=t=>{if(!G||G.done)return;const x=((t-G.t0)/1000*3.2)%20;G.v=x<=10?x:20-x;$('#nv').textContent=G.v.toFixed(2);$('#kn').style.left=`calc(${G.v*10}% - ${G.v*2.2}px)`;raf=requestAnimationFrame(loop)};
-  raf=requestAnimationFrame(loop);cta();
+  raf=requestAnimationFrame(loop);
   $('#stp').onclick=()=>{if(!G||G.done)return;G.done=true;cancelAnimationFrame(raf);const d=Math.abs(G.v-5);
     const w=d<=.05?5:d<=.1?3:d<=.3?2:d<=.5?1:0,n=payGame(w,'Stop the number');
-    $('#nv').style.color=w?'var(--cherry)':'';$('#stp').disabled=true;
+    $('#nv').style.color=w?'var(--wood)':'';$('#stp').disabled=true;
     $('#rs').innerHTML=`<b>${d<=.05?'Perfect':d<=.5?'Close':'Too far'}</b><span class="sub">Off by ${d.toFixed(2)} · ${n?`+${n} coins`:w?'Daily game limit reached':'no coins'}</span>`;
     liftIn([$('#rs')],0);if(n)burst($('#nv'),7);after()};
 }
-function after(){gdone=true;cta();setTimeout(()=>{bump()},0);setTimeout(()=>{const l=EARN.playsPerDay-S.plays;const r=document.querySelector('#pl');if(r)r.textContent=`${l} plays left today. Up to ${EARN.gameCoinsPerDay} game coins a day.`;$$('.gcard .btn').forEach(b=>b.disabled=!canPlay())},1800)}
+function after(){gdone=true;cta();setTimeout(()=>{bump()},0);setTimeout(()=>{const l=EARN.playsPerDay-S.plays;const r=document.querySelector('#pl');if(r)r.textContent=`${l} plays left today. Up to ${EARN.gameCoinsPerDay} game coins a day.`;$$('.gcard').forEach(b=>b.classList.toggle('off',!canPlay()))},1800)}
 
 /* ============ wallet ============ */
 function walletV(){
   const bd=S.dob?new Date(S.dob+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long'}):'';
   return `<div class="hero" data-in><div class="big">${IMG('coin')}</div><div class="eyebrow">Balance</div><div class="n">${S.coins}</div><p>One voucher per bill. Never more than ${HARD_CAP}% off.</p></div>
-  <h2 data-in>Trade coins for a discount</h2>
+  <h2 data-in>Your vouchers</h2>
   <div class="card" data-in>${TIERS.map((t,i)=>{
     if(t.first&&S.welcomeUsed)return '';
     const ok=usable(t);
-    return `<div class="tier ${ok?'':'lock'}"><div class="p">${pctFor(t)}<sup>%</sup></div><div class="c"><b>${t.c} coins</b>${t.first?'First order only':pctFor(t)===HARD_CAP?'Top tier':'Any bill'}</div><button class="btn sm ${ok?'':'ghost'}" data-act="redeem" data-i="${i}" ${ok?'':'disabled'}>Use</button></div>`}).join('')}</div>
-  <button class="btn ghost" data-in data-act="rules" style="margin-top:14px">How coins work</button>
+    return `<div class="tier ${ok?'pick':'lock'}" ${ok?`data-act="redeem" data-i="${i}"`:''}><div class="p">${pctFor(t)}<sup>%</sup></div><div class="c"><b>${t.c} coins</b>${t.first?'First order only':pctFor(t)===HARD_CAP?'Top tier':'Any bill'}</div>${ok?'<span class="tag">Use ›</span>':`<span class="done">${t.c-S.coins} to go</span>`}</div>`}).join('')}</div>
+  <a class="reset" href="#" data-act="rules" style="margin-top:14px">How coins work</a>
   <h2 data-in>Messages</h2>
   <div class="card" data-in><div class="row"><span>Birthday${bd?` (${bd})`:''}</span><span>1 message a year</span></div><p class="fine" style="margin-top:8px">“Happy birthday, ${esc(S.name.split(' ')[0])}. Have a lovely day.” That is the only message we send.</p></div>`;
 }
@@ -522,32 +512,6 @@ function rulesSheet(){
   <div class="card" data-in><div class="row"><span>Join Wi-Fi</span><span>+${EARN.join}</span></div><div class="row"><span>Follow on Instagram</span><span>+${EARN.ig}</span></div><div class="row"><span>Friend joins (max ${EARN.refMax})</span><span>+${EARN.ref}</span></div><div class="row"><span>Games</span><span>${EARN.gameCoinsPerDay}/day max</span></div></div>
   <div class="card" data-in><div class="row"><span>Biggest discount</span><span>${HARD_CAP}% of the bill</span></div><div class="row"><span>Vouchers per bill</span><span>1</span></div><div class="row"><span>Welcome 20%</span><span>First order only</span></div></div>`);
 }
-
-/* ============ nearby (geofence demo) ============ */
-function haversine(a,b,c,d){const R=6371000,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-let msgI=0,lastShown=false;
-function nearV(){
-  return `<p class="sub" data-in>Within ${GEO.radius} m of ${esc(CAFE.where)}, one friendly note. Max once a day, never 10 PM to 8 AM.</p>
-  <div class="map" data-in><div class="ring" style="width:260px;height:260px"></div><div class="ring" style="width:130px;height:130px"></div><div class="cafe"></div><div class="you" id="you"></div></div>
-  <div class="card" data-in><div class="row"><span>Distance</span><span id="dst">—</span></div><input type="range" id="rg" min="40" max="900" value="700" step="10"><p class="fine" style="margin-top:4px">Drag to walk toward the cafe.</p></div>
-  <button class="btn ghost" data-in data-act="geo" style="margin-top:14px">Use my real location</button><div id="nt"></div>`;
-}
-function setDist(d){
-  const y=$('#you');if(!y)return;const k=Math.min(1,d/900);y.style.left=(50+k*38)+'%';y.style.top=(50-k*30)+'%';
-  $('#dst').textContent=d>=1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m';
-  const hr=new Date().getHours(),quiet=hr>=GEO.quiet[0]||hr<GEO.quiet[1];
-  const inside=d<=GEO.radius;
-  if(inside&&!lastShown){lastShown=true;setTimeout(cta,0);const msg=MSGS[msgI++%MSGS.length](S.coins);
-    $('#nt').innerHTML=`<div class="phone"><div class="ic">${IMG('cup')}</div><div><small>${esc(CAFE.name)} · now</small><p>${esc(msg)}</p></div></div>${quiet?'<p class="fine">It is quiet hours (10 PM to 8 AM): in real life this would be held until morning.</p>':''}`;
-    liftIn($$('.phone',$('#nt')),0)}
-  if(!inside&&lastShown){lastShown=false;$('#nt').innerHTML='';setTimeout(cta,0)}
-}
-function bindNear(){const r=$('#rg');if(!r)return;lastShown=false;r.oninput=()=>setDist(+r.value);setDist(+r.value)}
-function geoReal(){
-  if(!navigator.geolocation){toast('Location not available');return}
-  navigator.geolocation.getCurrentPosition(p=>{const d=haversine(p.coords.latitude,p.coords.longitude,CAFE.lat,CAFE.lng);$('#rg').value=Math.min(900,d);setDist(d);toast('Used your location (not stored)')},()=>toast('Location blocked. Use the slider.'),{timeout:8000});
-}
-
 
 /* ============ boot ============ */
 if(S.joined){shell()}else{joinScreen()}

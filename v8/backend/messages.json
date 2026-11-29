@@ -1,0 +1,17 @@
+{
+  "morning": [
+    {"title": "Good morning, {name}.", "body": "A quiet table and a fresh pour are close by."},
+    {"title": "{name}, the first cup is the best one.", "body": "Third Place Brew is a few minutes from where you are."}
+  ],
+  "afternoon": [
+    {"title": "A good pause is nearby.", "body": "Your table at Third Place Brew is ready whenever you are."},
+    {"title": "{name}, worth the detour.", "body": "Slow coffee, soft light, Block 2 Hiranandani Meadows."}
+  ],
+  "evening": [
+    {"title": "Evening, {name}.", "body": "Wind the day down with something slow. We are in Block 2."},
+    {"title": "Ease into the evening.", "body": "A seat by the counter is yours if you would like it."}
+  ],
+  "any": [
+    {"title": "{coins} coins, one quiet corner.", "body": "Both are waiting at Third Place Brew."}
+  ]
+}

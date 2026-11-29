@@ -25,6 +25,6 @@ Hard cap: **25% off any bill. Never more, in any case.**
 - One voucher per bill. Welcome 20% and ladder vouchers cannot be combined.
 - Coins expire after 60 days of no activity (suggested, owner to confirm).
 - Realistic average discount for a regular: 5-10%. 25% needs 200 coins (about 10 visits of games and invites).
-- Messaging: one birthday message a year, nothing else. Nearby alert: max 1 a day, never 10 PM to 8 AM.
+- Messaging: one birthday message a year. Nearby hello is backend only: opt-in, 300 m, once a day, never 10 PM to 8 AM, premium tone.
 
 All numbers are suggestions for the owner to confirm.
