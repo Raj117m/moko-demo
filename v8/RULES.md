@@ -8,7 +8,7 @@ Hard cap: **25% off any bill. Never more, in any case.**
 | Join Wi-Fi (name + mobile + email + birthday, all required) | 20 | once |
 | Follow the cafe on Instagram (handle linked) | 10 | once |
 | Friend joins with your link | 10 | max 3 friends (30) |
-| Games (Moko slots, Stop the number) | 1-10 per play | 3 plays a day, max 10 game coins a day |
+| Games (Lucky cup slot, Stop the number: wins about 1 in 10 plays) | 0-10 per play | 3 plays a day, max 10 game coins a day |
 
 ## Spending coins (one voucher per bill, vouchers never stack)
 | Coins | Discount | Note |
