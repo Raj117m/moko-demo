@@ -211,7 +211,8 @@ const limitText=()=>DEMO?'Demo mode: unlimited plays.':`${EARN.playsPerDay-S.pla
 const limitShort=()=>DEMO?'Unlimited in demo':limitShort();
 const GCTXT=DEMO?'No limit (demo)':`${EARN.gameCoinsPerDay}/day max`;
 const TIERS=[{c:20,p:20,first:true},{c:30,p:5},{c:60,p:10},{c:100,p:15},{c:150,p:20},{c:200,p:25}];
-const WIN_RATE=0.10; // stop-the-number: 1 in 10 plays can win. Keep this decision on the server in production.
+const WIN_RATE=0.03, DRY_MAX=9; // base chance 3%, plus a guaranteed win after 9 plays in a row without one (so at least 1 win in every 10 plays, about 1 in 10 overall)
+const dry=()=>(S.dry=S.dry||{stop:0,slot:0}); // stop-the-number: 1 in 10 plays can win. Keep this decision on the server in production.
 
 /* ============ icons (line) ============ */
 const I=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
@@ -460,18 +461,18 @@ function spin(){
   if(!G||G.type!=='slot'||G.busy)return;
   if(!canPlay()){smsg('No plays left today',2500);return}
   S.plays++;save();G.busy=true;playsLabel();smsg('Good luck');$('#pyl').classList.remove('win');
-  const out=outcome(),end=-(STOPIDX-1)*CELL;
+  const isWin=o=>o[0]===o[1]||o[1]===o[2]||o[0]===o[2];let out;do{out=outcome()}while(dry().slot>=DRY_MAX&&!isWin(out));const end=-(STOPIDX-1)*CELL;
   out.forEach((fin,k)=>{strip(k,fin,G.prev[k]);const s=$('#s'+k);s.classList.add('mv');
     s.animate([{transform:'translateY(0)',easing:'cubic-bezier(.4,.05,.35,1)'},{transform:`translateY(${end-9}px)`,offset:.9,easing:'ease-out'},{transform:`translateY(${end}px)`}],{duration:1600+k*520,fill:'forwards'});
     setTimeout(()=>{s.classList.remove('mv');s.getAnimations().forEach(a=>a.cancel());s.style.transform=`translateY(${end}px)`;vib(14)},1600+k*520+20)});
   setTimeout(()=>{G.prev=out;const same=out[0]===out[1]&&out[1]===out[2],two=!same&&(out[0]===out[1]||out[1]===out[2]||out[0]===out[2]),n=payGame(same?10:two?3:0,'Lucky cup');
-    if(same||two)$('#pyl').classList.add('win');
+    if(same||two){$('#pyl').classList.add('win');dry().slot=0}else dry().slot++;save();
     smsg(same?(n?`Jackpot. +${n} coins`:'Jackpot. Daily coin limit reached'):two?(n?`Two match. +${n} coins`:'Two match. Daily coin limit reached'):'Not this time. Pull again.');
     G.busy=false;bump();playsLabel();if(n)pulse($('#cp'),'rgba(58,42,31,.6)')},1600+2*520+250)}
 /* stop the number: only about 1 in 10 plays can win (WIN_RATE). Server side in production. */
 function stopStart(){
   if(!canPlay())return;S.plays++;save();playsLabel();
-  const lucky=Math.random()<WIN_RATE;S.st=S.st||{p:0,w:0};S.st.p++;save();
+  const lucky=dry().stop>=DRY_MAX||Math.random()<WIN_RATE;S.st=S.st||{p:0,w:0};S.st.p++;save();
   $('#arena').innerHTML=`<div class="card sg" id="sg"><div class="tg">Target<b>5.00</b></div><div class="num" id="nv">0.00</div><div class="gauge"><u></u><i id="kn"></i></div><button class="btn" id="stp" style="width:auto;padding:12px 44px">Stop</button><div class="res" id="rs"></div><div class="fine" id="stt">Demo: ${S.st.w} wins in ${S.st.p} plays</div></div>`;
   liftIn([$('#sg')],0);$('#sg').scrollIntoView({behavior:'smooth',block:'center'});
   G={type:'stop',v:0,dir:1,done:false,t:performance.now()};
@@ -484,7 +485,7 @@ function stopStart(){
       const a=G.v,t0=performance.now(),id=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/(380+d0*110)),e=1-Math.pow(1-p,3);show(a+(5-a)*e);if(p>=1){clearInterval(id);end(5)}},16)
     }else{ // everyone else: the press lands a beat late and misses
       let v=G.v,dir=G.dir,sp=7,left=160+rnd(220),last=performance.now(),id=setInterval(()=>{const t=performance.now(),dt=Math.min(.05,(t-last)/1000);last=t;left-=dt*1000;v+=dir*sp*dt;if(v>=10){v=10;dir=-1}if(v<=0){v=0;dir=1}show(v);if(!(left>0||Math.abs(v-5)<.6)){clearInterval(id);end(v)}},16)}};
-  function end(v){const d=Math.abs(v-5),won=d<.05,n=won?payGame(5,'Stop the number'):0;if(won){S.st.w++;save()}const st=$('#stt');if(st)st.textContent=`Demo: ${S.st.w} wins in ${S.st.p} plays`;
+  function end(v){const d=Math.abs(v-5),won=d<.05,n=won?payGame(5,'Stop the number'):0;if(won){S.st.w++;dry().stop=0}else dry().stop++;save();const st=$('#stt');if(st)st.textContent=`Demo: ${S.st.w} wins in ${S.st.p} plays`;
     $('#nv').style.color=won?'var(--cherry)':'';
     $('#rs').innerHTML=`<b>${won?'Perfect':d<1?'So close':'Not this time'}</b><span class="sub">Off by ${d.toFixed(2)}${won?(n?` · +${n} coins`:' · daily coin limit reached'):''}</span>`;
     liftIn([$('#rs')],0);if(n){bump();pulse($('#cp'),'rgba(58,42,31,.6)')}playsLabel()}}
