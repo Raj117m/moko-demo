@@ -252,6 +252,55 @@ h2{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--mute);
 .burst{position:absolute;width:26px;height:26px;z-index:30;pointer-events:none}.burst img{width:100%;height:100%}
 .curtain{position:absolute;inset:0;z-index:40;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ===== v8.3 Paper Collage Stop-Motion layer (reels-editing ch07/ch08: real texture, stickers, tape, stamp slam, match cuts) ===== */
+:root{--grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .22 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .9 -.25'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");--mono:ui-monospace,"Cascadia Mono",Consolas,monospace;--kraft:#C9A678;--ink:#2B1D14}
+#app:after{content:"";position:absolute;inset:0;background:var(--grain);opacity:.32;pointer-events:none;z-index:60}
+.hud{display:flex;justify-content:space-between;font:500 9px/1 var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:rgba(239,230,214,.55);padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid rgba(239,230,214,.16)}
+.hud.k{color:var(--mute);border-color:var(--line)}
+.mw{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.1em;margin-bottom:-.1em}.mw>span{display:inline-block}
+/* join hero: collage */
+.hero0{border-radius:0;padding-bottom:34px}
+.hero0 h1{font-size:34px;line-height:1.05;margin-top:14px}
+.tape{display:inline-block;background:#E9D9B8;color:var(--ink);padding:0 10px 2px;margin-top:4px;transform:rotate(-2deg);clip-path:polygon(2% 0,98% 6%,100% 30%,97% 55%,100% 78%,98% 100%,3% 96%,0 70%,3% 45%,0 22%);transform-origin:left;box-shadow:0 2px 0 rgba(0,0,0,.1)}
+.tape em{color:var(--cherry)!important}
+.it .ico{filter:drop-shadow(1.6px 0 0 #FFFDF7) drop-shadow(-1.6px 0 0 #FFFDF7) drop-shadow(0 1.6px 0 #FFFDF7) drop-shadow(0 -1.6px 0 #FFFDF7) drop-shadow(0 12px 10px rgba(0,0,0,.4));animation:jit 1s steps(1) infinite}
+.it.cro .ico{animation-delay:-.33s}.it.cak .ico{animation-delay:-.66s}
+@keyframes jit{0%{rotate:-2deg}25%{rotate:1.5deg}50%{rotate:-.5deg}75%{rotate:2deg}}
+.formsheet{position:relative}
+.formsheet:before{content:"";position:absolute;left:0;right:0;top:-13px;height:14px;background:var(--bg);clip-path:polygon(0% 100%,0.0% 38%,3.0% 61%,5.7% 53%,9.3% 19%,13.3% 18%,17.1% 20%,19.9% 45%,24.8% 24%,28.0% 59%,33.4% 55%,37.0% 83%,39.7% 75%,43.1% 25%,45.9% 37%,50.9% 28%,55.1% 60%,58.7% 53%,61.4% 19%,64.5% 63%,68.3% 37%,72.6% 47%,76.0% 71%,80.6% 32%,84.8% 52%,89.9% 66%,93.3% 84%,96.1% 44%,100% 40%,100% 100%)}
+.fld input{background:#FFFDF8;border-radius:10px}
+/* section labels become masking tape */
+h2{display:table;background:#E6D3AE;color:var(--ink);font:600 9.5px/1 var(--mono);letter-spacing:1.8px;padding:6px 12px 5px;margin:24px 0 0 -4px;transform:rotate(-1.6deg);clip-path:polygon(2% 0,98% 6%,100% 30%,97% 55%,100% 78%,98% 100%,3% 96%,0 70%,3% 45%,0 22%)}
+h2+.card,h2+.mapc{margin-top:8px}
+/* paper cards */
+.card{background:#FFFDF8;border:0;border-radius:4px 16px 16px 16px;box-shadow:0 1px 1px rgba(58,42,31,.08),0 12px 26px rgba(58,42,31,.08)}
+.kick{font:600 9.5px/1 var(--mono);letter-spacing:2px}
+.kick:before{width:26px;height:1px}
+h1.ph{font-size:27px;line-height:1.08}
+h1.ph em{font-style:italic;color:var(--cherry)}
+/* hero object: kraft stamp card */
+.mcard{background:var(--kraft);color:var(--ink);border-radius:6px 20px 20px 20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 2px rgba(58,42,31,.15),0 18px 30px rgba(58,42,31,.24)}
+.mcard:before{background:repeating-linear-gradient(12deg,rgba(80,50,20,.07) 0 1px,transparent 1px 6px),repeating-linear-gradient(-70deg,rgba(255,255,255,.07) 0 1px,transparent 1px 9px)}
+.mcard:after{right:auto;left:0;top:0;bottom:0;width:10px;height:auto;border:0;border-radius:0;box-shadow:none;background:radial-gradient(circle at 0 50%,var(--bg) 3.5px,transparent 4px) 0 0/10px 14px}
+.mcard .lab,.mcard .n small,.mfoot{color:#5A4030}
+.mcard .lab{font-family:var(--mono)}
+.lad .tr{background:rgba(43,29,20,.22)}.lad .fl{background:var(--ink)}.lad .tk{color:#5A4030}.lad .tk:before{background:rgba(43,29,20,.3)}
+.lad .dot{box-shadow:0 0 0 4px rgba(210,4,45,.18)}
+.qr{background:#FFFDF7;transform:rotate(3deg);box-shadow:0 4px 10px rgba(0,0,0,.2);position:relative}
+.qr:before{content:"";position:absolute;left:12px;top:-7px;width:30px;height:12px;background:rgba(233,217,184,.9);transform:rotate(-6deg);clip-path:polygon(2% 0,98% 6%,100% 30%,97% 55%,100% 78%,98% 100%,3% 96%,0 70%,3% 45%,0 22%)}
+.mstamp{position:absolute;right:18px;top:16px;width:66px;height:66px;border-radius:50%;border:2px solid var(--cherry);color:var(--cherry);display:grid;place-items:center;text-align:center;font:700 6.5px/1.5 var(--mono);letter-spacing:1.2px;transform:rotate(-14deg);opacity:.82;mix-blend-mode:multiply;z-index:1;pointer-events:none}
+.mstamp:before{content:"";position:absolute;inset:4px;border-radius:50%;border:1px dashed var(--cherry)}
+.mstamp b{display:block;font:400 17px/1 var(--serif);letter-spacing:0}
+.mcard.hasqr .mstamp{right:84px;top:22px}
+.mcard .sweep{background:linear-gradient(112deg,transparent 32%,rgba(255,250,235,.35) 47%,transparent 60%)}
+/* tabs: espresso pill */
+.tabs .ind{background:var(--brown);box-shadow:0 8px 18px rgba(58,42,31,.3)}
+.tabs button.on{color:#EFE6D6}
+/* dark screens */
+.screen.dark .hud{width:220px;margin:0 auto 6px}
+.vcard{border-radius:4px 16px 16px 16px}
+.vcard:after{content:"";position:absolute;left:18px;top:-8px;width:44px;height:14px;background:rgba(233,217,184,.95);transform:rotate(-8deg);clip-path:polygon(2% 0,98% 6%,100% 30%,97% 55%,100% 78%,98% 100%,3% 96%,0 70%,3% 45%,0 22%)}
 </style>
 </head>
 <body>
@@ -342,6 +391,9 @@ function btnErr(b){b.classList.remove('shake');void b.offsetWidth;b.classList.ad
 const PRESS='.btn,.task[data-act],.tier[data-act],.gcard[data-act]';
 document.addEventListener('pointerdown',e=>{const b=e.target.closest(PRESS);if(b){b.classList.add('press');vib(6)}});
 ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,()=>$$('.press').forEach(x=>x.classList.remove('press')),true));
+function maskWords(el,delay=0){let k=0;(function walk(n){[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t)){f.appendChild(document.createTextNode(t));return}const o=document.createElement('span');o.className='mw';const i=document.createElement('span');i.textContent=t;o.appendChild(i);i.animate([{transform:'translateY(110%) rotate(4deg)'},{transform:'none'}],{duration:760,delay:delay+(k++)*70,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});f.appendChild(o)});c.replaceWith(f)}else walk(c)})})(el)}
+function slam(el,delay=0,rot=-14,shake){el.animate([{transform:`rotate(${rot}deg) scale(3)`,opacity:0},{transform:`rotate(${rot}deg) scale(1)`,opacity:1}],{duration:200,delay,easing:'cubic-bezier(.7,0,.84,0)',fill:'backwards'});
+  if(shake)setTimeout(()=>{shake.animate([{translate:'0 0'},{translate:'-3px 2px'},{translate:'3px -1px'},{translate:'-1px 1px'},{translate:'0 0'}],{duration:260});vib(15)},delay+200)}
 function clipIn(el,delay=0){el.animate([{clipPath:'inset(0 0 100% 0)',transform:'translateY(14px)'},{clipPath:'inset(0 0 0% 0)',transform:'none'}],{duration:620,delay,easing:'cubic-bezier(.7,0,.2,1)',fill:'backwards'})}
 function curtain(fn,color){const d=document.createElement('div');d.className='curtain';d.style.background=color;$('#app').appendChild(d);
   d.animate([{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:520,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'});
@@ -367,9 +419,10 @@ const SAMPLE={name:'Aarav Shah',phone:'9876543210',email:'aarav@example.com',dob
 function joinScreen(){
   view.innerHTML=`<div class="screen">
    <div class="hero0">
+    <div class="hud" data-i><span>N°00 · Guest Wi-Fi</span><span>19.2551 N · 72.9769 E</span></div>
     <div>${wm('wm-w')}</div>
-    <div class="eyebrow" data-i>Free Wi-Fi · ${esc(CAFE.where)}</div>
-    <h1 id="jh">Free Wi-Fi. <em>Free coins.</em></h1>
+    <div class="eyebrow" data-i>${esc(CAFE.where)}</div>
+    <h1 id="jh">Free Wi-Fi.<br><span class="tape" id="tp">Free <em>coins.</em></span></h1>
     <p class="sub" data-i>Join in twenty seconds. Take 20% off your first order.</p>
     <div class="stage">
       <div class="glow"></div><div class="gs"></div>
@@ -397,13 +450,13 @@ function joinScreen(){
   const items=$$('.it',view);
   $$('[data-i]',view).forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(16px)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:700,delay:300+i*90,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}));
   items.forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(28px) scale(.9)',filter:'blur(8px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:900,delay:200+i*130,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}));
-  wordsIn($('#jh'),150);kit(view);
+  maskWords($('#jh'),200);$('#tp').animate([{transform:'rotate(-2deg) scaleX(0)'},{transform:'rotate(-2deg) scaleX(1)'}],{duration:520,delay:420,easing:'cubic-bezier(.7,0,.2,1)',fill:'backwards'});kit(view);
   {const tl=$('.tl',view),ns=$$('.n',tl),fl=document.createElement('i');fl.className='fl';tl.prepend(fl);const w=tl.offsetWidth-48;
    ns.forEach((n,i)=>setTimeout(()=>{n.classList.add('pv');fl.style.width=(w*i/3)+'px'},1100+i*380));
    setTimeout(()=>{ns.forEach((n,i)=>i&&n.classList.remove('pv'));fl.style.width='0px'},1100+4*380+700)}
   const stg=$('.stage');
   document.onpointermove=e=>{const x=(e.clientX/innerWidth-.5),y=(e.clientY/innerHeight-.5);items.forEach(el=>{const p=+el.dataset.p;el.style.translate=`${x*6*p}px ${y*5*p}px`})};
-  const go=ev=>wipe(connecting,ev,'#3A2A1F');
+  const go=ev=>{const c=$('.it.lat',view);if(c){const r=c.getBoundingClientRect();c.style.zIndex=50;c.animate([{transform:'scale(1)'},{transform:'scale(11)',opacity:.2}],{duration:600,easing:'cubic-bezier(.55,.06,.68,.19)',fill:'forwards'});wipe(connecting,{clientX:r.left+r.width/2,clientY:r.top+r.height*.6},'#3A2A1F')}else wipe(connecting,ev,'#3A2A1F')};
   const useSample=ev=>{Object.assign(S,SAMPLE);save();go(ev)};
   $('#demo').onclick=useSample;
   $('#jf').onsubmit=e=>{e.preventDefault();
@@ -416,7 +469,7 @@ function joinScreen(){
 }
 function connecting(){
   document.onpointermove=null;
-  view.innerHTML=`<div class="screen dark"><div class="center"><div class="wifi"><i></i><i></i><i></i><u></u></div><h1 style="font-size:24px" id="ct">Connecting…</h1><p class="sub" style="margin:0">${esc(CAFE.name)} · Guest</p></div></div>`;
+  view.innerHTML=`<div class="screen dark"><div class="center"><div class="hud"><span>SSID · TPB_GUEST</span><span>WPA2</span></div><div class="wifi"><i></i><i></i><i></i><u></u></div><h1 style="font-size:24px" id="ct">Connecting…</h1><p class="sub" style="margin:0">${esc(CAFE.name)} · Guest</p></div></div>`;
   liftIn($$('.center > *',view),90);
   setTimeout(()=>{$('#ct').textContent='Connected.';$('.wifi').animate([{transform:'scale(1)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.34,1.4,.64,1)'})},1400);
   setTimeout(()=>curtain(reward,'#6E7355'),2200)}
@@ -426,10 +479,10 @@ function reward(){
     <div class="eyebrow" data-in>Welcome, ${esc(S.name.split(' ')[0])}</div>
     <div class="bigcoin" id="bc" data-in>0</div>
     <div data-in style="font-weight:600">coins are in your wallet</div>
-    <div class="vcard" data-in><b>20% off</b><span>Applied to your first order. Show this at the counter.</span></div>
+    <div class="vcard" id="vc"><b>20% off</b><span>Applied to your first order. Show this at the counter.</span></div>
     <button class="btn cream" id="go" data-in style="margin-top:20px">Continue</button></div></div>`;
   liftIn($$('[data-in]',view),120);
-  countTo($('#bc'),EARN.join,1000);setTimeout(()=>{pulse($('#bc'),'rgba(255,255,255,.7)');burst($('#bc'));vib([10,30,10])},1000);kit(view);
+  countTo($('#bc'),EARN.join,1000);slam($('#vc'),1150,-3,$('.screen',view));setTimeout(()=>{pulse($('#bc'),'rgba(255,255,255,.7)');burst($('#bc'));vib([10,30,10])},1000);kit(view);
   $('#go').onclick=e=>wipe(()=>{S.tab='home';save();shell()},e,'#EFE6D6')}
 
 /* ============ shell ============ */
@@ -442,7 +495,7 @@ const ORDER=['home','play','wallet'];
 let G=null,raf=0;
 function stopGame(){clearInterval(raf);G=null}
 function goTab(k){const old=S.tab;if(k===old)return;S.tab=k;save();$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===k));tabInd();page(true,Math.sign(ORDER.indexOf(k)-ORDER.indexOf(old)))}
-const HEAD={home:['Earn','Collect your first coins.'],play:['Play','Two quick games.'],wallet:['Your digital card','Show this at the counter.']};
+const HEAD={home:['N°01 · Earn','Collect your <em>first</em> coins.'],play:['N°02 · Play','Two quick <em>games.</em>'],wallet:['N°03 · Your digital card','Show this at the <em>counter.</em>']};
 function head(){const h=HEAD[S.tab];return `<div class="kick" data-in>${h[0]}</div><h1 class="ph" data-in id="ph">${h[1]}</h1>`}
 const bestTier=()=>{let b=-1;TIERS.forEach((t,i)=>{if(usable(t))b=i});return b};
 function cta(){
@@ -454,13 +507,13 @@ function cta(){
 function page(anim,dir=0){
   stopGame();const p=$('#page');
   const draw=()=>{p.innerHTML=head()+({home:homeV,play:playV,wallet:walletV})[S.tab]();p.scrollTop=0;
-    if(anim)reveal(p);const h=$('#ph');if(anim&&h)scramble(h,h.textContent,120);
+    if(anim)reveal(p);const h=$('#ph');if(anim&&h)maskWords(h,140);
     bind(p);cta();kit(p);ringP();pingW();const pr=$('#prog');p.onscroll=()=>{const m=p.scrollHeight-p.clientHeight;pr.style.transform=`scaleX(${m>0?p.scrollTop/m:0})`};p.onscroll()};
   if(dir&&S.tab==='wallet'){const tb=$('.tabs [data-tab=wallet]').getBoundingClientRect(),pr=p.getBoundingClientRect(),x=tb.left-pr.left+tb.width/2,y=tb.top-pr.top;
     draw();p.animate([{clipPath:`circle(0px at ${x}px ${y}px)`},{clipPath:`circle(150% at ${x}px ${y}px)`}],{duration:720,easing:'cubic-bezier(.16,1,.3,1)'})
   }else if(dir&&p.firstElementChild){
-    p.animate([{opacity:1,transform:'none',filter:'blur(0)'},{opacity:0,transform:`translateX(${-dir*36}px)`,filter:'blur(6px)'}],{duration:190,easing:'ease-in',fill:'forwards'});
-    setTimeout(()=>{draw();p.getAnimations().forEach(a=>a.cancel());p.animate([{opacity:0,transform:`translateX(${dir*36}px)`,filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'})},200)
+    p.animate([{opacity:1,transform:'none',filter:'blur(0)'},{opacity:0,transform:`scale(1.14) translateX(${-dir*10}px)`,filter:'blur(5px)'}],{duration:200,easing:'cubic-bezier(.55,.06,.68,.19)',fill:'forwards'});
+    setTimeout(()=>{draw();p.getAnimations().forEach(a=>a.cancel());p.animate([{opacity:0,transform:`scale(.9) translateX(${dir*10}px)`,filter:'blur(5px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:480,easing:'cubic-bezier(.16,1,.3,1)'})},200)
   }else draw()}
 function bind(root){$$('[data-act]',root).forEach(b=>b.onclick=e=>{e.preventDefault();({ig:igSheet,ref:refSheet,goplay:()=>goTab('play'),
   reset:()=>{localStorage.removeItem(KEY);S=fresh();S.day=today();const c=$('#cta');c&&c.remove();joinScreen()},
@@ -473,10 +526,10 @@ function qr(seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;const
   return `<svg viewBox="0 0 27 27" width="100%" height="100%">${r}</svg>`}
 function cardHTML(showQr){
   const pct=Math.min(1,S.coins/200),marks=[30,60,100,150,200];
-  return `<div class="mcard" data-in><div class="sweep"></div><div class="mrow"><div><div class="lab">${esc(CAFE.name)} · Member</div><div class="n"><span id="bal">${S.coins}</span><small>COINS</small></div></div>${showQr?`<div class="qr">${qr(S.phone||'tpb')}</div>`:''}</div>
+  return `<div class="mcard${showQr?' hasqr':''}" data-in><div class="sweep"></div><div class="mstamp"><span>THIRD PLACE<b>${S.coins>=30?'★':'TPB'}</b>MEMBER</span></div><div class="mrow"><div><div class="lab">${esc(CAFE.name)} · Member</div><div class="n"><span id="bal">${S.coins}</span><small>COINS</small></div></div>${showQr?`<div class="qr">${qr(S.phone||'tpb')}</div>`:''}</div>
    <div class="lad" data-pct="${pct}"><div class="tr"></div><div class="fl"></div><div class="dot"></div>${marks.map(c=>`<div class="tk" style="left:${c/2}%">${c}</div>`).join('')}</div>
    <div class="mfoot"><span>${esc(S.name||'Guest')}</span><span>${nextTier()?`${nextTier().c-S.coins} to ${pctFor(nextTier())}% off`:'Top tier reached'}</span></div></div>`}
-function ladder(el){el.classList.add('lit');tilt(el);const l=$('.lad',el),p=+l.dataset.pct*100;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('.fl',l).style.width=p+'%';$('.dot',l).style.left=p+'%'}));const b=$('#bal',el);if(b)countTo(b,S.coins,900,0)}
+function ladder(el){el.classList.add('lit');tilt(el);const st=$('.mstamp',el);if(st)slam(st,450,-14,el);const l=$('.lad',el),p=+l.dataset.pct*100;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('.fl',l).style.width=p+'%';$('.dot',l).style.left=p+'%'}));const b=$('#bal',el);if(b)countTo(b,S.coins,900,0)}
 
 /* ============ home ============ */
 function homeV(){
