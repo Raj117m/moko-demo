@@ -85,7 +85,7 @@ form{display:flex;flex-direction:column;gap:9px;margin-top:10px}
 .top{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 18px;position:relative;z-index:4;background:linear-gradient(var(--bg) 62%,rgba(239,230,214,0))}
 .pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:600;font-size:13px;display:flex;gap:7px;align-items:center}
 .pill .d{width:8px;height:8px;border-radius:50%;background:var(--cherry)}
-.page{flex:1;overflow-y:auto;padding:0 20px 150px;margin-top:-14px}
+.page{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 120px;margin-top:-14px}
 .kick{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:2.2px;text-transform:uppercase;font-weight:700;color:var(--mocha);margin-top:12px}
 .kick:before{content:"";width:18px;height:1.5px;background:var(--cherry)}
 h1.ph{font-size:23px;margin-top:6px}
@@ -164,6 +164,13 @@ h2{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--mute);
 .strip{backface-visibility:hidden;transform:translate3d(0,0,0)}.reel{contain:paint}
 .tabs .ind{bottom:auto}
 .gcard.sel .tag{color:var(--brown)}
+.cab.lit{animation:lit .35s steps(1) 6}@keyframes lit{50%{box-shadow:inset 0 0 0 3px #E6C887,0 0 30px 6px rgba(230,200,135,.7),0 22px 34px rgba(58,42,31,.35)}}
+.winstamp{position:absolute;left:43%;top:44%;z-index:9;pointer-events:none;background:var(--cherry);color:#fff;border:3px double rgba(255,255,255,.8);border-radius:14px;padding:10px 22px;text-align:center;box-shadow:0 14px 30px rgba(120,0,20,.4)}
+.winstamp b{display:block;font:400 44px/1 var(--serif)}.winstamp small{display:block;font:600 9px/1.6 var(--mono);letter-spacing:2px;text-transform:uppercase}
+.flycoin{position:absolute;z-index:90;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#f6dc9a,#c9963f 60%,#8a6224);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 3px 6px rgba(0,0,0,.25)}
+.usebar{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 12px 12px 16px;background:#FFFDF9;border-radius:16px;box-shadow:0 1px 0 rgba(58,42,31,.06),0 8px 20px rgba(58,42,31,.08)}
+.usebar>div{flex:1;min-width:0}.usebar b{display:block;font:400 22px/1.1 var(--serif);color:var(--brown)}.usebar span{font-size:12px;color:var(--mute)}
+.usebar .btn{width:auto;flex:none;padding:12px 18px;margin:0}
 .portal{position:absolute;z-index:80;pointer-events:none;will-change:transform}.portal img{width:100%;display:block}
 .cellr{height:52px;display:grid;place-items:center}.cellr img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
 .payline{position:absolute;left:2px;right:2px;top:50%;height:2px;margin-top:-1px;background:var(--cherry);opacity:.85;z-index:3;border-radius:2px;transition:box-shadow .3s}
@@ -324,6 +331,7 @@ const limitShort=()=>DEMO?'Unlimited in demo':`${EARN.playsPerDay-S.plays} plays
 const GCTXT=DEMO?'No limit (demo)':`${EARN.gameCoinsPerDay}/day max`;
 const TIERS=[{c:20,p:20,first:true},{c:30,p:5},{c:60,p:10},{c:100,p:15},{c:150,p:20},{c:200,p:25}];
 const WIN_RATE=0.03, DRY_MAX=9; // base chance 3%, plus a guaranteed win after 9 plays in a row without one (so at least 1 win in every 10 plays, about 1 in 10 overall)
+const peek=g=>{const B=(S.bag=S.bag||{}),b=B[g]||(B[g]={n:0,w:rnd(10)});return b.n===b.w};
 const luck=g=>{const B=(S.bag=S.bag||{}),b=B[g]||(B[g]={n:0,w:rnd(10)}),win=b.n===b.w;b.n++;if(b.n>=10){b.n=0;b.w=rnd(10)}save();return win}; // exactly 1 win in each block of 10 plays, at a random spot. Server side in production.
 const dry=()=>(S.dry=S.dry||{stop:0,slot:0}); // stop-the-number: 1 in 10 plays can win. Keep this decision on the server in production.
 
@@ -361,6 +369,8 @@ const usable=t=>S.coins>=t.c&&!(t.first&&S.welcomeUsed);
 const nextTier=()=>TIERS.find(t=>!(t.first&&S.welcomeUsed)&&t.c>S.coins);
 const canPlay=()=>S.plays<EARN.playsPerDay;
 function addCoins(n,why){S.coins+=n;S.hist.unshift({n,why,t:Date.now()});save();bump()}
+function toEl(el){const p=$('#page');if(!p||!el)return;const r=el.getBoundingClientRect(),q=p.getBoundingClientRect();p.scrollTo({top:p.scrollTop+r.top-q.top-(q.height-r.height)/2,behavior:'smooth'})}
+function fixApp(){const a=$('#app');if(a){a.scrollTop=0;a.scrollLeft=0}if(document.scrollingElement)document.scrollingElement.scrollTop=0}
 function bump(){ringP();const p=$('#cp');if(p){p.textContent=S.coins;p.animate([{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.34,1.4,.64,1)'})}}
 function payGame(want,why){const n=Math.max(0,Math.min(want,EARN.gameCoinsPerDay-S.gcoins));S.gcoins+=n;if(n>0)addCoins(n,why);else save();return n}
 
@@ -501,15 +511,15 @@ function stopGame(){clearInterval(raf);G=null}
 function goTab(k){const old=S.tab;if(k===old)return;S.tab=k;save();$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===k));tabInd();page(true,Math.sign(ORDER.indexOf(k)-ORDER.indexOf(old)))}
 const HEAD={home:['N°01 · Earn','Collect your <em>first</em> coins.'],play:['N°02 · Play','Two quick <em>games.</em>'],wallet:['N°03 · Your digital card','Show this at the <em>counter.</em>']};
 function head(){const h=HEAD[S.tab];return `<div class="kick" data-in>${h[0]}</div><h1 class="ph" data-in id="ph">${h[1]}</h1>`}
-const bestTier=()=>{let b=-1;TIERS.forEach((t,i)=>{if(usable(t))b=i});return b};
+const bestTier=()=>{let b=-1;TIERS.forEach((t,i)=>{if(usable(t)&&(b<0||pctFor(t)>pctFor(TIERS[b])))b=i});return b};
 function cta(){
-  let b=$('#cta');const i=S.tab==='wallet'?bestTier():-1;
+  let b=$('#cta');const i=-1; // voucher button now lives inside the wallet page
   if(i<0){if(b)b.remove();return}
   const fr=!b;if(!b){b=document.createElement('div');b.id='cta';b.className='ctabar';$('#view').appendChild(b)}
   b.innerHTML=`<button class="btn" type="button">Use my ${pctFor(TIERS[i])}% off</button>`;b.firstChild.onclick=()=>redeemSheet(i);kit(b);
   if(fr)b.animate([{transform:'translateY(24px)',opacity:0},{transform:'none',opacity:1}],{duration:600,delay:300,easing:'cubic-bezier(.34,1.4,.64,1)',fill:'backwards'})}
 function page(anim,dir=0){
-  stopGame();const p=$('#page');
+  stopGame();fixApp();const p=$('#page');
   const draw=()=>{p.innerHTML=head()+({home:homeV,play:playV,wallet:walletV})[S.tab]();p.scrollTop=0;
     if(anim)reveal(p);const h=$('#ph');if(anim&&h)maskWords(h,140);
     bind(p);cta();kit(p);ringP();pingW();const pr=$('#prog');p.onscroll=()=>{const m=p.scrollHeight-p.clientHeight;pr.style.transform=`scaleX(${m>0?p.scrollTop/m:0})`};p.onscroll();if(S.tab==='play'&&canPlay())slotStart(true)};
@@ -574,21 +584,31 @@ function playV(){
   return `<p class="sub" id="pl" data-in style="margin-top:4px">${limitText()}</p>
   <div class="card" data-in>
    <div class="gcard ${canPlay()?'':'off'}" data-act="slot"><div class="gi">${ICON.slot}</div><div style="flex:1"><h3>Lucky cup</h3><p>Pull the lever all the way down.</p></div><span class="tag">Play ›</span></div>
-   <div class="gcard ${canPlay()?'':'off'}" data-act="stop" style="border-top:1px solid var(--line)"><div class="gi">${ICON.timer}</div><div style="flex:1"><h3>Stop the number</h3><p>Hit 5.00. Timing is everything.</p></div><span class="tag">Play ›</span></div>
+   <div class="gcard ${canPlay()?'':'off'}" data-act="stop" style="border-top:1px solid var(--line)"><div class="gi">${ICON.timer}</div><div style="flex:1"><h3>Stop the number</h3><p>Hit the target. It moves every round.</p></div><span class="tag">Play ›</span></div>
   </div><div id="arena"></div>`}
 function playsLabel(){const l=$('#pl');if(l)l.textContent=limitText();$$('.gcard').forEach(g=>g.classList.toggle('off',!canPlay()))}
 const SYM=['cup','latte','croissant','cake','cookie','donut'],CELL=52,STOPIDX=24,N=30;
 function strip(k,fin,prev){const s=$('#s'+k);let h='';for(let i=0;i<N;i++){const sy=i===1?(prev==null?rnd(6):prev):i===STOPIDX?fin:rnd(6);h+=`<div class="cellr"><img src="img/${SYM[sy]}.png" alt=""></div>`}s.innerHTML=h;s.style.transform='translateY(0)'}
 function slotStart(auto){
   if(!canPlay())return;$$('.gcard').forEach(g=>g.classList.toggle('sel',g.dataset.act==='slot'));
-  if($('#sw')){$('#sw').scrollIntoView({behavior:'smooth',block:'center'});return}
+  if($('#sw')){toEl($('#sw'));return}
   G={type:'slot',busy:false,prev:[null,null,null]};
   $('#arena').innerHTML=`<div class="slotwrap" id="sw"><div class="cab"><div class="plate"><span>Third Place</span><i></i><span>Lucky Cup</span></div>
    <div class="reels">${[0,1,2].map(k=>`<div class="reel"><div class="strip" id="s${k}"></div></div>`).join('')}<div class="payline" id="pyl"></div><div class="glare"></div></div>
    <div class="tray"><div class="msg" id="sm">Pull the lever all the way down</div></div></div>
    <div class="arm" id="arm"><div class="stick" id="stk"></div><div class="ball" id="ball"></div><div class="hint">pull</div></div></div>`;
   [0,1,2].forEach(k=>strip(k,rnd(6)));
-  liftIn([$('#sw')],auto?120:0);if(auto!==true)$('#sw').scrollIntoView({behavior:'smooth',block:'center'});bindArm()}
+  liftIn([$('#sw')],auto?120:0);if(auto!==true)toEl($('#sw'));bindArm()}
+function winFx(n,big){const sw=$('#sw');if(!sw)return;vib([30,40,30,40,60]);
+  const cab=$('.cab',sw);cab.classList.add('lit');setTimeout(()=>cab.classList.remove('lit'),2600);
+  cab.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate(-3px,1px) rotate(-.6deg)'},{transform:'translate(3px,-1px) rotate(.6deg)'},{transform:'translate(-2px,0) rotate(-.3deg)'},{transform:'none'}],{duration:420,delay:120});
+  const st=document.createElement('div');st.className='winstamp';st.innerHTML=`<small>${big?'Jackpot':'You won'}</small><b>+${n}</b><small>coins added</small>`;sw.appendChild(st);
+  st.animate([{transform:'translate(-50%,-50%) scale(3) rotate(-14deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1) rotate(-6deg)',opacity:1}],{duration:220,easing:'cubic-bezier(.55,0,1,.45)',fill:'both'});
+  const A=$('#app').getBoundingClientRect(),r=st.getBoundingClientRect(),cp=$('#cp').getBoundingClientRect();
+  for(let i=0;i<Math.min(14,4+n);i++){const c=document.createElement('i');c.className='flycoin';c.style.left=(r.left-A.left+r.width/2)+'px';c.style.top=(r.top-A.top+r.height/2)+'px';$('#app').appendChild(c);
+    const dx=cp.left-r.left-r.width/2+8,dy=cp.top-r.top-r.height/2+8,mx=(Math.random()-.5)*160,my=-60-Math.random()*90;
+    c.animate([{transform:'translate(0,0) scale(.4)',opacity:0},{transform:`translate(${mx}px,${my}px) scale(1.1)`,opacity:1,offset:.35},{transform:`translate(${dx}px,${dy}px) scale(.5)`,opacity:.9}],{duration:900+i*45,delay:500+i*35,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'}).finished.then(()=>{c.remove();bump()})}
+  st.animate([{opacity:1},{opacity:0,transform:'translate(-50%,-62%) scale(.9) rotate(-6deg)'}],{duration:400,delay:2300,fill:'forwards'}).finished.then(()=>st.remove())}
 function smsg(t,hold){const m=$('#sm');if(!m)return;m.textContent=t;if(hold)setTimeout(()=>{if($('#sm')===m&&!G.busy)m.textContent='Pull the lever all the way down'},hold)}
 function bindArm(){
   const arm=$('#arm');let y0=null,pg=0;
@@ -606,30 +626,31 @@ function spin(){
   if(!G||G.type!=='slot'||G.busy)return;
   if(!canPlay()){smsg('No plays left today',2500);return}
   S.plays++;save();G.busy=true;playsLabel();smsg('Good luck');$('#pyl').classList.remove('win');
-  const w=luck('slot');let out;if(w){const s=rnd(6);out=[s,s,s];if(Math.random()<.75){const o=(s+1+rnd(5))%6;out[rnd(3)]=o}}else{const a=rnd(6),b=(a+1+rnd(5))%6;let c;do{c=rnd(6)}while(c===a||c===b);out=[a,b,c]}const end=-(STOPIDX-1)*CELL;
+  S.sp=(S.sp||0)+1;const w=S.sp===1?true:luck('slot');let out;if(w){const s=rnd(6);out=[s,s,s];if(Math.random()<.75){const o=(s+1+rnd(5))%6;out[rnd(3)]=o}}else{const a=rnd(6),b=(a+1+rnd(5))%6;let c;do{c=rnd(6)}while(c===a||c===b);out=[a,b,c]}const end=-(STOPIDX-1)*CELL;
   out.forEach((fin,k)=>{strip(k,fin,G.prev[k]);const s=$('#s'+k);const an=s.animate([{transform:'translate3d(0,0,0)',easing:'cubic-bezier(.45,0,.55,.2)'},{transform:'translate3d(0,8px,0)',offset:.05,easing:'cubic-bezier(.15,.5,.2,1)'},{transform:`translate3d(0,${end-10}px,0)`,offset:.86,easing:'cubic-bezier(.3,0,.3,1)'},{transform:`translate3d(0,${end}px,0)`}],{duration:1500+k*420,fill:'forwards'});
     an.finished.then(()=>{s.style.transform=`translate3d(0,${end}px,0)`;an.cancel();vib(14)})});
   setTimeout(()=>{G.prev=out;const same=out[0]===out[1]&&out[1]===out[2],two=!same&&(out[0]===out[1]||out[1]===out[2]||out[0]===out[2]),n=payGame(same?10:two?3:0,'Lucky cup');
-    if(same||two){$('#pyl').classList.add('win');dry().slot=0}else dry().slot++;save();
+    if(same||two){$('#pyl').classList.add('win');winFx(n,same)}save();
     smsg(same?(n?`Jackpot. +${n} coins`:'Jackpot. Daily coin limit reached'):two?(n?`Two match. +${n} coins`:'Two match. Daily coin limit reached'):'Not this time. Pull again.');
     G.busy=false;bump();playsLabel();if(n)pulse($('#cp'),'rgba(58,42,31,.6)')},1500+2*420+200)}
 /* stop the number: only about 1 in 10 plays can win (WIN_RATE). Server side in production. */
 function stopStart(){
   if(!canPlay())return;S.plays++;save();playsLabel();
-  const lucky=luck('stop');S.st=S.st||{p:0,w:0};S.st.p++;save();
-  $('#arena').innerHTML=`<div class="card sg" id="sg"><div class="tg">Target<b>5.00</b></div><div class="num" id="nv">0.00</div><div class="gauge"><u></u><i id="kn"></i></div><button class="btn" id="stp" style="width:auto;padding:12px 44px">Stop</button><div class="res" id="rs"></div><div class="fine" id="stt">Demo: ${S.st.w} wins in ${S.st.p} plays</div></div>`;
-  liftIn([$('#sg')],0);$('#sg').scrollIntoView({behavior:'smooth',block:'center'});
+  const T=+(2+Math.random()*6).toFixed(2),lucky=peek('stop');S.st=S.st||{p:0,w:0};S.st.p++;save();
+  $('#arena').innerHTML=`<div class="card sg" id="sg"><div class="tg">Target<b>${T.toFixed(2)}</b></div><div class="num" id="nv">0.00</div><div class="gauge"><u style="left:${T*10}%"></u><i id="kn"></i></div><button class="btn" id="stp" style="width:auto;padding:12px 44px">Stop</button><div class="res" id="rs"></div><div class="fine" id="stt">Demo: ${S.st.w} wins in ${S.st.p} plays</div></div>`;
+  liftIn([$('#sg')],0);toEl($('#sg'));
   G={type:'stop',v:0,dir:1,done:false,t:performance.now()};
   const show=v=>{$('#nv').textContent=v.toFixed(2);$('#kn').style.left=(v*10)+'%'};
-  const loop=()=>{if(!G||G.done)return;const t=performance.now(),dt=Math.min(.05,(t-G.t)/1000);G.t=t;const sp=5.5+3.5*Math.abs(Math.sin(t/620));G.v+=G.dir*sp*dt;if(G.v>=10){G.v=10;G.dir=-1}if(G.v<=0){G.v=0;G.dir=1}show(G.v)};
+  const loop=()=>{if(!G||G.done)return;const t=performance.now(),dt=Math.min(.05,(t-G.t)/1000);G.t=t;const sp=7+4.5*Math.abs(Math.sin(t/540));G.v+=G.dir*sp*dt;if(G.v>=10){G.v=10;G.dir=-1}if(G.v<=0){G.v=0;G.dir=1}show(G.v)};
   raf=setInterval(loop,16);
   $('#stp').onclick=()=>{if(!G||G.done)return;G.done=true;clearInterval(raf);$('#stp').disabled=true;$('#stp').style.opacity=.4;
-    const d0=Math.abs(G.v-5);
-    if(lucky){ // a lucky draw always settles on the target
-      const a=G.v,t0=performance.now(),id=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/(380+d0*110)),e=1-Math.pow(1-p,3);show(a+(5-a)*e);if(p>=1){clearInterval(id);end(5)}},16)
+    const d0=Math.abs(G.v-T);
+    if(lucky&&d0<.9){luck('stop'); // a lucky draw always settles on the target
+      const a=G.v,t0=performance.now(),id=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/(220+d0*160)),e=1-Math.pow(1-p,3);show(a+(T-a)*e);if(p>=1){clearInterval(id);end(T)}},16)
     }else{ // everyone else: the press lands a beat late and misses
-      let v=G.v,dir=G.dir,sp=7,left=160+rnd(220),last=performance.now(),id=setInterval(()=>{const t=performance.now(),dt=Math.min(.05,(t-last)/1000);last=t;left-=dt*1000;v+=dir*sp*dt;if(v>=10){v=10;dir=-1}if(v<=0){v=0;dir=1}show(v);if(!(left>0||Math.abs(v-5)<.6)){clearInterval(id);end(v)}},16)}};
-  function end(v){const d=Math.abs(v-5),won=d<.05,n=won?payGame(5,'Stop the number'):0;if(won){S.st.w++;dry().stop=0}else dry().stop++;save();const st=$('#stt');if(st)st.textContent=`Demo: ${S.st.w} wins in ${S.st.p} plays`;
+      if(!lucky)luck('stop'); // a far press never uses up the win
+      let v=G.v,dir=G.dir,sp=7+4.5*Math.abs(Math.sin(performance.now()/540)),dur=70+rnd(60),t0=performance.now(),last=t0,id=setInterval(()=>{const t=performance.now(),dt=Math.min(.05,(t-last)/1000);last=t;const k=Math.max(0,1-(t-t0)/dur);v+=dir*sp*k*dt;if(v>=10){v=10;dir=-1}if(v<=0){v=0;dir=1}show(v);if(k<=0){clearInterval(id);if(Math.abs(v-T)<.06){v=T+(v>=T?1:-1)*(.06+Math.random()*.09);show(v)}end(v)}},16)}};
+  function end(v){const d=Math.abs(v-T),won=d<.05,n=won?payGame(5,'Stop the number'):0;if(won){S.st.w++;const g=$('#sg');if(g)g.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.34,1.56,.64,1)'});vib([30,40,60])}save();const st=$('#stt');if(st)st.textContent=`Demo: ${S.st.w} wins in ${S.st.p} plays`;
     $('#nv').style.color=won?'var(--cherry)':'';
     $('#rs').innerHTML=`<b>${won?'Perfect':d<1?'So close':'Not this time'}</b><span class="sub">Off by ${d.toFixed(2)}${won?(n?` · +${n} coins`:' · daily coin limit reached'):''}</span>`;
     liftIn([$('#rs')],0);if(n){bump();pulse($('#cp'),'rgba(58,42,31,.6)')}playsLabel()}}
@@ -637,7 +658,8 @@ function stopStart(){
 /* ============ wallet ============ */
 function walletV(){
   const bd=S.dob?new Date(S.dob+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long'}):'';
-  return cardHTML(true)+`
+  const bi=bestTier();
+  return cardHTML(true)+(bi>=0?`<div class="usebar" data-in><div><b>${pctFor(TIERS[bi])}% off</b><span>ready to use on this bill</span></div><button class="btn" type="button" data-act="redeem" data-i="${bi}">Use now</button></div>`:'')+`
   <h2 data-in>Your vouchers</h2>
   <div class="card" data-in>${TIERS.map((t,i)=>{if(t.first&&S.welcomeUsed)return '';const ok=usable(t);
     return `<div class="tier ${ok?'':'lock'}" ${ok?`data-act="redeem" data-i="${i}"`:''}><div class="p">${pctFor(t)}<sup>%</sup></div><div class="c"><b>${t.c} coins</b>${t.first?'First order only':pctFor(t)===HARD_CAP?'Top tier':'Any bill'}</div>${ok?'<span class="tag">Use ›</span>':`<span class="done">${t.c-S.coins} to go</span>`}</div>`}).join('')}</div>
