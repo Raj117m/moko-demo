@@ -311,6 +311,21 @@ h1.ph em{font-style:italic;color:var(--cherry)}
 .screen.dark .hud{width:220px;margin:0 auto 6px}
 .vcard{border-radius:4px 16px 16px 16px}
 .vcard:after{content:"";position:absolute;left:18px;top:-8px;width:44px;height:14px;background:rgba(233,217,184,.95);transform:rotate(-8deg);clip-path:polygon(2% 0,98% 6%,100% 30%,97% 55%,100% 78%,98% 100%,3% 96%,0 70%,3% 45%,0 22%)}
+
+.wsetup{background:var(--brown);color:#EFE6D6;padding:22px 20px 40px}
+.wsetup h1{font-size:28px;margin:14px 0 4px}.wsetup .sub{color:#cdb99c}
+.wsetup .fld{margin-top:10px}.wsetup .fld input,.wsetup .fld select{width:100%;background:#FFFDF8;color:var(--ink);border:1.5px solid transparent;border-radius:10px;padding:21px 14px 7px;font:inherit;font-size:15px;outline:none}
+.wsetup .fld select{appearance:none;-webkit-appearance:none}
+.wsetup .eye{position:absolute;right:10px;top:13px;font:600 11px var(--mono);letter-spacing:1px;color:var(--mute);padding:6px}
+.wsetup .chk{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:13px;color:#cdb99c}
+.wsetup .btn{margin-top:16px}.need{background:#FFFDF8;color:var(--ink);border-radius:16px;padding:14px 16px;margin-top:14px}.need b{font:400 20px var(--serif)}.need p{font-size:13px;color:var(--mute);margin:4px 0 6px}.need ol{padding-left:18px;font-size:13.5px;line-height:1.6;margin:0 0 6px}.need .btn{margin-top:8px}.wsetup .note{font-size:11.5px;color:#b9a58a;margin-top:12px;line-height:1.5}
+.qrs{display:grid;gap:14px;margin-top:18px}
+.qrc{background:#FFFDF8;color:var(--ink);border-radius:18px;padding:16px;display:flex;gap:14px;align-items:center}
+.qrc .qb{width:150px;height:150px;flex:none}
+.qrc b{display:block;font:400 22px/1.1 var(--serif)}.qrc span{font-size:12px;color:var(--mute);display:block;margin-top:4px;word-break:break-word}
+.qrc i{font:600 10px var(--mono);letter-spacing:2px;color:var(--cherry);font-style:normal}
+.wlinks{display:flex;gap:10px;margin-top:14px}.wlinks .btn{margin:0}
+.wlinks .btn.q{background:transparent;border:1.5px solid rgba(239,230,214,.4);color:#EFE6D6}
 </style>
 </head>
 <body>
@@ -433,7 +448,7 @@ const SAMPLE={name:'Aarav Shah',phone:'9876543210',email:'aarav@example.com',dob
 function joinScreen(){
   view.innerHTML=`<div class="screen">
    <div class="hero0">
-    <div class="hud" data-i><span>N°00 · Guest Wi-Fi</span><span>19.2551 N · 72.9769 E</span></div>
+    <div class="hud" data-i><span>N°00 · ${esc(W.ssid||'Guest Wi-Fi')}</span><span>19.2551 N · 72.9769 E</span></div>
     <div>${wm('wm-w')}</div>
     <div class="eyebrow" data-i>${esc(CAFE.where)}</div>
     <h1 id="jh">Free Wi-Fi.<br><span class="tape" id="tp">Free <em>coins.</em></span></h1>
@@ -481,9 +496,98 @@ function joinScreen(){
     if(first){btnErr(e.submitter||$('#jf .btn'));$('#err').textContent={name:'Please add your name.',phone:'Enter a 10 digit mobile number.',email:'Enter a valid email.',dob:'Pick your birthday.'}[first];$('#f-'+first).animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300});return}
     Object.assign(S,v);save();const sb=e.submitter||$('#jf .btn'),r=sb.getBoundingClientRect();btnLoad(sb);setTimeout(()=>btnOk(sb,'Details saved'),650);setTimeout(()=>go({clientX:r.x+r.width/2,clientY:r.y+r.height/2}),1150)}
 }
+/* QR encoder: byte mode, error level M, versions 1-25, written for this demo (algorithm per ISO 18004). */
+function qrMatrix(text){
+  const EC=[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28],
+        NB=[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21];
+  const bytes=Array.from(new TextEncoder().encode(text));
+  const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+  const cap=v=>Math.floor(raw(v)/8)-EC[v]*NB[v];
+  let ver=1;for(;ver<=25;ver++){if(4+(ver<10?8:16)+bytes.length*8<=cap(ver)*8)break}
+  if(ver>25)throw new Error('too long');
+  const bits=[],put=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
+  put(4,4);put(bytes.length,ver<10?8:16);bytes.forEach(b=>put(b,8));
+  const capBits=cap(ver)*8;put(0,Math.min(4,capBits-bits.length));put(0,(8-bits.length%8)%8);
+  for(let p=0xEC;bits.length<capBits;p^=0xEC^0x11)put(p,8);
+  const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];data.push(b)}
+  const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z&255};
+  const nb=NB[ver],el=EC[ver],rc=Math.floor(raw(ver)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb);
+  const div=[];for(let i=0;i<el-1;i++)div.push(0);div.push(1);let root=1;
+  for(let i=0;i<el;i++){for(let j=0;j<div.length;j++){div[j]=mul(div[j],root);if(j+1<div.length)div[j]^=div[j+1]}root=mul(root,2)}
+  const blocks=[];for(let i=0,k=0;i<nb;i++){const d=data.slice(k,k+sl-el+(i<ns?0:1));k+=d.length;
+    const r=div.map(()=>0);d.forEach(b=>{const f=b^r.shift();r.push(0);div.forEach((c,x)=>r[x]^=mul(c,f))});if(i<ns)d.push(0);blocks.push(d.concat(r))}
+  const cw=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sl-el||j>=ns)cw.push(b[i])});
+  const n=ver*4+17,M=[],F=[];for(let y=0;y<n;y++){M.push(new Array(n).fill(false));F.push(new Array(n).fill(false))}
+  const set=(x,y,v)=>{M[y][x]=v;F[y][x]=true};
+  for(let i=0;i<n;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+  [[3,3],[n-4,3],[3,n-4]].forEach(([cx,cy])=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<n&&y>=0&&y<n)set(x,y,d!==2&&d!==4)}});
+  if(ver>1){const na=Math.floor(ver/7)+2,st=Math.ceil((ver*4+4)/(na*2-2))*2,pos=[6];for(let p=n-7;pos.length<na;p-=st)pos.splice(1,0,p);
+    for(let i=0;i<na;i++)for(let j=0;j<na;j++){if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0))continue;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(pos[i]+dx,pos[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}}
+  const fmt=mask=>{const d=(0<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412,g=i=>((b>>>i)&1)===1;
+    for(let i=0;i<=5;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+    for(let i=0;i<8;i++)set(n-1-i,8,g(i));for(let i=8;i<15;i++)set(8,n-15+i,g(i));set(8,n-8,true)};
+  fmt(0);
+  if(ver>=7){let r=ver;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=(ver<<12)|r;for(let i=0;i<18;i++){const v=((b>>>i)&1)===1,a=n-11+i%3,c=Math.floor(i/3);set(a,c,v);set(c,a,v)}}
+  let i=0;for(let right=n-1;right>=1;right-=2){if(right===6)right=5;for(let vt=0;vt<n;vt++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?n-1-vt:vt;
+    if(!F[y][x]&&i<cw.length*8){M[y][x]=((cw[i>>>3]>>>(7-(i&7)))&1)===1;i++}}}
+  const inv=(m,x,y)=>[(x+y)%2,y%2,x%3,(x+y)%3,(Math.floor(x/3)+Math.floor(y/2))%2,x*y%2+x*y%3,(x*y%2+x*y%3)%2,((x+y)%2+x*y%3)%2][m]===0;
+  const mask=m=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!F[y][x]&&inv(m,x,y))M[y][x]=!M[y][x]};
+  const pen=()=>{let p=0,dark=0;for(let y=0;y<n;y++){let rx=1,ry=1;for(let x=0;x<n;x++){if(M[y][x])dark++;
+      if(x>0){if(M[y][x]===M[y][x-1]){rx++;if(rx===5)p+=3;else if(rx>5)p++}else rx=1;if(M[x][y]===M[x-1][y]){ry++;if(ry===5)p+=3;else if(ry>5)p++}else ry=1}
+      if(x<n-1&&y<n-1){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}}}
+    return p+Math.floor(Math.abs(dark*20-n*n*10)/(n*n))*10};
+  let best=0,bp=Infinity;for(let m=0;m<8;m++){mask(m);fmt(m);const p=pen();if(p<bp){bp=p;best=m}mask(m)}
+  mask(best);fmt(best);return M}
+function qrSVG(text,dark){const M=qrMatrix(text),n=M.length,q=4;let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(M[y][x])d+=`M${x+q} ${y+q}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n+2*q} ${n+2*q}" width="100%" height="100%" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="${dark||'#000'}"/></svg>`}
+
+/* ===== Real Wi-Fi: Raj types the cafe's Wi-Fi once on his own phone (?setup). Saved only on this phone, never sent anywhere. ===== */
+const WKEY='tpb_wifi';let W={};try{W=JSON.parse(localStorage.getItem(WKEY)||'{}')}catch(e){W={}}
+if(W.cafe)CAFE.name=W.cafe;
+const wEsc=v=>String(v).replace(/([\\;,:"])/g,'\\$1');
+const wifiStr=()=>`WIFI:T:${W.sec||'WPA'};S:${wEsc(W.ssid)};${W.sec==='nopass'?'':`P:${wEsc(W.pass||'')};`}${W.hidden?'H:true;':''};`;
+const appURL=()=>location.origin+location.pathname;
+function setupScreen(edit){
+  document.onpointermove=null;
+  if(W.ssid&&!edit)return wifiCard();
+  view.innerHTML=`<div class="screen wsetup"><div class="hud"><span>Owner setup</span><span>Only on this phone</span></div>
+   <div class="need" data-in><b>Work from here</b><p>Ask the cafe owner for:</p><ol><li>Wi-Fi name, exactly as the phone list shows it</li><li>Wi-Fi password</li><li>Security: WPA2 for most routers, or Open if there is no password</li><li>Whether the network is hidden (usually not)</li></ol><button class="btn" type="button" id="wh">I have these, start</button></div>
+   <h1>Connect the real Wi-Fi</h1><p class="sub">Type the cafe's Wi-Fi exactly as it shows on a phone. Capital letters and spaces matter.</p>
+   <form id="wf" autocomplete="off">
+    <div class="fld"><label>Cafe name</label><input id="w0" value="${esc(W.cafe||CAFE.name)}"></div>
+    <div class="fld"><label>Wi-Fi name (SSID)</label><input id="w1" required value="${esc(W.ssid||'')}" autocapitalize="off" spellcheck="false"></div>
+    <div class="fld"><label>Security</label><select id="w3"><option value="WPA">WPA / WPA2 / WPA3 (most routers)</option><option value="nopass">Open, no password</option><option value="WEP">WEP (old routers)</option></select></div>
+    <div class="fld" id="pw"><label>Wi-Fi password</label><input id="w2" type="password" value="${esc(W.pass||'')}" autocapitalize="off" spellcheck="false"><button type="button" class="eye" id="ey">SHOW</button></div>
+    <label class="chk"><input type="checkbox" id="w4" ${W.hidden?'checked':''}> The network is hidden</label>
+    <button class="btn" type="submit">Make the QR codes</button>
+   </form>
+   <p class="note">Saved only in this phone's browser. Nothing is uploaded and nothing goes in the link.</p></div>`;
+  $('#w3').value=W.sec||'WPA';const pw=()=>{$('#pw').style.display=$('#w3').value==='nopass'?'none':''};pw();$('#w3').onchange=pw;
+  $('#ey').onclick=()=>{const i=$('#w2'),h=i.type==='password';i.type=h?'text':'password';$('#ey').textContent=h?'HIDE':'SHOW'};
+  kit(view);liftIn($$('.wsetup > *, .fld, .chk, .wsetup .btn',view),40);$('#wh').onclick=()=>{$('#w1').scrollIntoView({block:'center'});$('#w1').focus()};
+  $('#wf').onsubmit=e=>{e.preventDefault();const ss=$('#w1').value.trim();if(!ss){$('#w1').focus();return}
+    W={cafe:$('#w0').value.trim()||'Third Place Brew',ssid:ss,pass:$('#w2').value,sec:$('#w3').value,hidden:$('#w4').checked};
+    if(W.sec!=='nopass'&&W.pass.length<8&&W.sec==='WPA'){toast('WPA passwords have 8 or more characters');return}
+    localStorage.setItem(WKEY,JSON.stringify(W));CAFE.name=W.cafe;wifiCard()}}
+function wifiCard(){
+  view.innerHTML=`<div class="screen wsetup"><div class="hud"><span>${esc(CAFE.name)}</span><span>Table card</span></div>
+   <h1>Scan, join, earn.</h1><p class="sub">Show this one code on the table. The customer scans it once.</p>
+   <div class="qrs">
+    <div class="qrc" data-in><div class="qb">${qrSVG(appURL(),'#3A2A1F')}</div><div><i>ONE SCAN</i><b>Get your coins</b><span>Enter your details, then join ${esc(W.ssid)}. 20% off the first order.</span></div></div>
+   </div>
+   <div class="wlinks"><button class="btn q" type="button" id="we">Edit Wi-Fi</button><button class="btn" type="button" id="wt">Try as customer</button></div>
+   <p class="note">Phones cannot join Wi-Fi from a web page, so after the form the app shows the Wi-Fi name and password to pick in Settings.</p></div>`;
+  liftIn($$('[data-in], .wlinks, .note',view),90);
+  $('#we').onclick=()=>setupScreen(true);
+  $('#wt').onclick=()=>{localStorage.removeItem(KEY);S=fresh();S.day=today();save();history.replaceState(null,'',location.pathname);joinScreen()}}
 function connecting(){
   document.onpointermove=null;
-  view.innerHTML=`<div class="screen dark"><div class="center"><div class="hud"><span>SSID · TPB_GUEST</span><span>WPA2</span></div><div class="wifi"><i></i><i></i><i></i><u></u></div><h1 style="font-size:24px" id="ct">Connecting…</h1><p class="sub" style="margin:0">${esc(CAFE.name)} · Guest</p></div></div>`;
+  if(W.ssid&&!connecting.ok){
+    view.innerHTML=`<div class="screen dark"><div class="center"><div class="hud"><span>Step 2 of 2</span><span>${esc(W.ssid)}</span></div><h1 style="font-size:24px">Join the Wi-Fi</h1><p class="sub">Open Wi-Fi in your phone settings and pick <b>${esc(W.ssid)}</b>${W.pass?`. Password: <b>${esc(W.pass)}</b>`:''}.</p><button class="btn" type="button" id="jd">I have joined</button></div></div>`;
+    kit(view);liftIn($$('.center > *',view),90);$('#jd').onclick=()=>{connecting.ok=true;connecting()};return}
+  connecting.ok=false;
+  view.innerHTML=`<div class="screen dark"><div class="center"><div class="hud"><span>SSID · ${esc(W.ssid||'TPB_GUEST')}</span><span>${W.ssid?(W.sec==='nopass'?'OPEN':W.sec==='WEP'?'WEP':'WPA2'):'WPA2'}</span></div><div class="wifi"><i></i><i></i><i></i><u></u></div><h1 style="font-size:24px" id="ct">Connecting…</h1><p class="sub" style="margin:0">${esc(CAFE.name)} · Guest</p></div></div>`;
   liftIn($$('.center > *',view),90);
   setTimeout(()=>{$('#ct').textContent='Connected.';$('.wifi').animate([{transform:'scale(1)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.34,1.4,.64,1)'})},1400);
   setTimeout(()=>curtain(reward,'#6E7355'),2200)}
@@ -695,7 +799,7 @@ function rulesSheet(){
   <div class="card" data-in><div class="row"><span>Biggest discount</span><span>${HARD_CAP}% of the bill</span></div><div class="row"><span>Vouchers per bill</span><span>1</span></div><div class="row"><span>Welcome 20%</span><span>First order only</span></div></div>`)}
 
 /* ============ boot ============ */
-try{if(S.joined){shell()}else{joinScreen()}}catch(e){try{localStorage.removeItem(KEY)}catch(_){}S=fresh();joinScreen()}
+try{if(/[?&]setup/.test(location.search)){setupScreen()}else if(S.joined){shell()}else{joinScreen()}}catch(e){try{localStorage.removeItem(KEY)}catch(_){}S=fresh();joinScreen()}
 </script>
 </body>
 </html>
