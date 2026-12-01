@@ -326,6 +326,28 @@ h1.ph em{font-style:italic;color:var(--cherry)}
 .qrc i{font:600 10px var(--mono);letter-spacing:2px;color:var(--cherry);font-style:normal}
 .wlinks{display:flex;gap:10px;margin-top:14px}.wlinks .btn{margin:0}
 .wlinks .btn.q{background:transparent;border:1.5px solid rgba(239,230,214,.4);color:#EFE6D6}
+
+/* owner dashboard */
+.own>*{flex:none}.own{background:var(--bg);color:var(--brown);padding:20px 18px 40px;-webkit-overflow-scrolling:touch}
+.own .hud{color:var(--mute);border-color:var(--line)}
+.own h1{font:400 28px/1.1 var(--serif);margin:6px 0 4px}
+.own .note{font-size:11px;color:var(--mute);margin-top:8px}
+.own .btn{margin-top:12px}.own .btn.q{background:transparent;color:var(--brown);border:1.5px solid var(--line);box-shadow:none}
+.own .pinbox{display:flex;gap:10px;margin-top:14px}.own .pinbox input{flex:1;min-width:0;background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;font-size:20px;letter-spacing:6px;text-align:center;outline:none}
+.own .pinbox .btn{width:auto;margin:0}
+.otot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.otot div{background:var(--card);border-radius:14px;padding:10px 8px;text-align:center;box-shadow:0 1px 1px rgba(58,42,31,.08)}
+.otot b{display:block;font:400 22px var(--serif)}.otot span{font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.8px}
+.owh{font:600 11px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--mute);margin-top:18px}
+.ochips{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px;scrollbar-width:none}.ochips::-webkit-scrollbar{display:none}
+.ochips button{flex:none;padding:8px 13px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);font-size:12px;font-weight:600;color:var(--mute)}.ochips button.on{background:var(--brown);border-color:var(--brown);color:#EFE6D6}
+.oev{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 52px}
+.oev .tg{flex:none;width:64px;text-align:center;font:700 9px var(--mono);letter-spacing:.8px;text-transform:uppercase;padding:5px 0;border-radius:8px;background:var(--sand);color:var(--brown)}
+.oev .tg.used{background:var(--sage);color:#fff}.oev .tg.rejected{background:var(--cherry);color:#fff}.oev .tg.issued{background:var(--gold);color:#fff}
+.oev .m{flex:1;min-width:0;font-size:13px;font-weight:600}.oev .m small{display:block;font-weight:400;color:var(--mute);font-size:11px}
+.oev time{flex:none;font-size:11px;color:var(--mute);text-align:right}
+.oempty{text-align:center;color:var(--mute);padding:28px 10px;font-size:13px}
+.osample{background:var(--gold);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:600;margin-top:12px}
 </style>
 </head>
 <body>
@@ -377,13 +399,20 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const rnd=n=>Math.floor(Math.random()*n);
 const view=$('#view');
 
+/* ============ owner log (this phone only) ============ */
+const OKEY='tpb_owner_log';
+let OL=[];try{OL=JSON.parse(localStorage.getItem(OKEY)||'[]');if(!Array.isArray(OL))OL=[]}catch(e){OL=[]}
+function olog(type,o){try{OL.unshift(Object.assign({t:Date.now(),type},o));if(OL.length>500)OL.length=500;localStorage.setItem(OKEY,JSON.stringify(OL))}catch(e){}}
+const billsUsed=()=>new Set(OL.filter(e=>e.type==='used').map(e=>e.bill));
+const mkCode=()=>'TPB-'+Math.random().toString(36).slice(2,6).toUpperCase();
+
 /* ============ discount engine ============ */
 const pctFor=t=>Math.min(t.p,HARD_CAP);
 const discountRs=(bill,t)=>Math.round(bill*pctFor(t)/100);
 const usable=t=>S.coins>=t.c&&!(t.first&&S.welcomeUsed);
 const nextTier=()=>TIERS.find(t=>!(t.first&&S.welcomeUsed)&&t.c>S.coins);
 const canPlay=()=>S.plays<EARN.playsPerDay;
-function addCoins(n,why){S.coins+=n;S.hist.unshift({n,why,t:Date.now()});save();bump()}
+function addCoins(n,why){if(n>0)olog('coins',{n,why});S.coins+=n;S.hist.unshift({n,why,t:Date.now()});save();bump()}
 function toEl(el){const p=$('#page');if(!p||!el)return;const r=el.getBoundingClientRect(),q=p.getBoundingClientRect();p.scrollTo({top:p.scrollTop+r.top-q.top-(q.height-r.height)/2,behavior:'smooth'})}
 function fixApp(){const a=$('#app');if(a){a.scrollTop=0;a.scrollLeft=0}if(document.scrollingElement)document.scrollingElement.scrollTop=0}
 function bump(){ringP();const p=$('#cp');if(p){p.textContent=S.coins;p.animate([{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.34,1.4,.64,1)'})}}
@@ -475,6 +504,7 @@ function joinScreen(){
       <button class="link" type="button" id="demo">Demo: continue with sample details</button>
     </form>
     <p class="fine" data-i>Your birthday is used for one birthday message a year. Nothing else.</p>
+    <button class="link" type="button" id="own" style="margin:6px auto 0;display:block;font-size:12px">Owner dashboard</button>
    </div></div>`;
   const items=$$('.it',view);
   $$('[data-i]',view).forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(16px)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:700,delay:300+i*90,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}));
@@ -487,7 +517,7 @@ function joinScreen(){
   document.onpointermove=e=>{const x=(e.clientX/innerWidth-.5),y=(e.clientY/innerHeight-.5);items.forEach(el=>{const p=+el.dataset.p;el.style.translate=`${x*6*p}px ${y*5*p}px`})};
   const go=ev=>{const c=$('.it.lat',view);if(c){const r=c.getBoundingClientRect(),A=$('#app').getBoundingClientRect(),k=document.createElement('div');k.className='portal';k.innerHTML=IMG('latte');Object.assign(k.style,{left:r.left-A.left+'px',top:r.top-A.top+'px',width:r.width+'px'});$('#app').appendChild(k);c.style.visibility='hidden';const dx=A.width/2-(r.left-A.left+r.width/2),dy=A.height/2-(r.top-A.top+r.height/2),sc=2.4*Math.hypot(A.width,A.height)/r.width;k.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.4}px,${dy*.4}px) scale(1.25)`,offset:.3},{transform:`translate(${dx}px,${dy}px) scale(${sc})`,opacity:.15}],{duration:760,easing:'cubic-bezier(.55,.06,.68,.19)',fill:'forwards'}).finished.then(()=>setTimeout(()=>k.remove(),400));wipe(connecting,{clientX:r.left+r.width/2,clientY:r.top+r.height*.6},'#3A2A1F')}else wipe(connecting,ev,'#3A2A1F')};
   const useSample=ev=>{Object.assign(S,SAMPLE);save();go(ev)};
-  $('#demo').onclick=useSample;
+  $('#demo').onclick=useSample;$('#own').onclick=ownerPin;
   $('#jf').onsubmit=e=>{e.preventDefault();
     const f=new FormData(e.target),v={name:(f.get('name')||'').trim(),phone:(f.get('phone')||'').trim(),email:(f.get('email')||'').trim(),dob:f.get('dob')||'',geo:true};
     const bad={name:v.name.length<2,phone:!/^[6-9]\d{9}$/.test(v.phone),email:!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.email),dob:!v.dob||v.dob>today()};
@@ -635,7 +665,7 @@ function page(anim,dir=0){
   }else draw()}
 function bind(root){$$('[data-act]',root).forEach(b=>b.onclick=e=>{e.preventDefault();({ig:igSheet,ref:refSheet,goplay:()=>goTab('play'),
   reset:()=>{localStorage.removeItem(KEY);S=fresh();S.day=today();const c=$('#cta');c&&c.remove();joinScreen()},
-  rules:rulesSheet,redeem:()=>redeemSheet(+b.dataset.i),slot:()=>slotStart(),stop:()=>{$$('.gcard').forEach(g=>g.classList.toggle('sel',g.dataset.act==='stop'));stopStart()}})[b.dataset.act]()})}
+  owner:ownerPin,rules:rulesSheet,redeem:()=>redeemSheet(+b.dataset.i),slot:()=>slotStart(),stop:()=>{$$('.gcard').forEach(g=>g.classList.toggle('sel',g.dataset.act==='stop'));stopStart()}})[b.dataset.act]()})}
 
 /* ============ membership card + ladder ============ */
 function qr(seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;const n=9;let r='';const f=(x,y)=>`<rect x="${x}" y="${y}" width="3" height="3" fill="#3A2A1F"/>`;
@@ -662,7 +692,7 @@ function homeV(){
   </div>
   <h2 data-in>Recent</h2>
   <div class="card" data-in>${S.hist.length?S.hist.slice(0,5).map(h=>`<div class="row"><span>${esc(h.why)}</span><span class="${h.n>0?'pl':''}">${h.n>0?'+':''}${h.n}</span></div>`).join(''):'<p class="sub" style="padding:10px 0">Nothing yet.</p>'}</div>
-  <a class="reset" href="#" data-act="reset" data-in>Reset demo</a>`}
+  <a class="reset" href="#" data-act="reset" data-in>Reset demo</a><a class="reset" href="#" data-act="owner" data-in>Owner dashboard</a>`}
 
 /* ============ instagram + referral ============ */
 function igSheet(){
@@ -781,16 +811,18 @@ function walletV(){
   <div class="card" data-in><div class="row"><span>Birthday${bd?` (${bd})`:''}</span><span>1 a year</span></div><p class="fine" style="text-align:left;padding-bottom:8px">“Happy birthday, ${esc(S.name.split(' ')[0]||'friend')}. Have a lovely day.” That is the only message we send.</p></div>`}
 function mapGo(el){el.classList.add('go');const d=$('#md',el);if(d){const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1800),e=1-Math.pow(1-p,3);d.textContent=Math.round(400-150*e)+' m';if(p<1)requestAnimationFrame(f)})(t0)}}
 function redeemSheet(i){
-  const t=TIERS[i];if(!usable(t))return;
-  openSheet(`<h3 data-in>${pctFor(t)}% off this bill</h3><p class="sub" data-in style="margin-top:4px">Show this to the cashier. They enter the bill.</p>
-  <div class="bill" data-in><input id="bi" inputmode="numeric" placeholder="Bill ₹" maxlength="6"></div>
+  const t=TIERS[i];if(!usable(t))return;const code=mkCode();olog('issued',{code,pct:pctFor(t),coins:t.c});
+  openSheet(`<h3 data-in>${pctFor(t)}% off this bill</h3><p class="sub" data-in style="margin-top:4px">Show this to the cashier. They enter the bill number and amount. Code <b>${code}</b></p>
+  <div class="bill" data-in><input id="bn" placeholder="Bill no." maxlength="12" autocapitalize="characters" autocomplete="off"><input id="bi" inputmode="numeric" placeholder="Bill ₹" maxlength="6"></div>
   <div class="ticket" data-in id="tk"><div class="stamp" id="sp">USED</div><div class="eyebrow" style="color:var(--mute)">Voucher</div><div class="big">${pctFor(t)}% off</div><p class="sub" id="tr" style="margin-top:6px">Enter the bill to see the price.</p></div>
   <button class="btn" data-in id="cf" style="margin-top:14px" disabled>Confirm, spend ${t.c} coins</button>`);
-  let bill=0;
-  const calc=()=>{bill=parseInt($('#bi').value.replace(/\D/g,''),10)||0;if(!bill)return;const d=discountRs(bill,t);
+  let bill=0,bn='';
+  const calc=()=>{bn=$('#bn').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');bill=parseInt($('#bi').value.replace(/\D/g,''),10)||0;if(!bill||bn.length<2){$('#cf').disabled=true;return}const d=discountRs(bill,t);
     $('#tr').innerHTML=`Bill ₹${bill} − <b>₹${d}</b> = <b>₹${bill-d}</b><br><small>Capped at ${HARD_CAP}% of the bill.</small>`;$('#cf').disabled=false};
-  $('#bi').oninput=calc;
-  $('#cf').onclick=()=>{if(!bill||!usable(t))return;const d=discountRs(bill,t);S.coins-=t.c;if(t.first)S.welcomeUsed=true;
+  $('#bi').oninput=calc;$('#bn').oninput=calc;
+  $('#cf').onclick=()=>{if(!bill||bn.length<2||!usable(t))return;
+    if(billsUsed().has(bn)){olog('rejected',{bill:bn,code,why:'Bill number already used'});$('#tr').innerHTML='<b style="color:var(--cherry)">Bill '+esc(bn)+' was already used. One voucher per bill.</b>';vib([30,40,30]);$('#bn').focus();return}
+    const d=discountRs(bill,t);S.coins-=t.c;if(t.first)S.welcomeUsed=true;olog('used',{bill:bn,code,pct:pctFor(t),rs:d,amt:bill,coins:t.c});
     S.hist.unshift({n:-t.c,why:`${pctFor(t)}% off, saved ₹${d}`,t:Date.now()});save();const cf=$('#cf');btnLoad(cf);setTimeout(()=>btnOk(cf,`Saved ₹${d}`),500);$('#sp').classList.add('in');$('#cp').textContent=S.coins;ringP();
     setTimeout(()=>{closeSheet();page()},1800)}}
 function rulesSheet(){
@@ -798,8 +830,57 @@ function rulesSheet(){
   <div class="card" data-in><div class="row"><span>Join Wi-Fi</span><span>+${EARN.join}</span></div><div class="row"><span>Follow on Instagram</span><span>+${EARN.ig}</span></div><div class="row"><span>Friend joins (max ${EARN.refMax})</span><span>+${EARN.ref}</span></div><div class="row"><span>Games</span><span>${GCTXT}</span></div></div>
   <div class="card" data-in><div class="row"><span>Biggest discount</span><span>${HARD_CAP}% of the bill</span></div><div class="row"><span>Vouchers per bill</span><span>1</span></div><div class="row"><span>Welcome 20%</span><span>First order only</span></div></div>`)}
 
+/* ============ owner dashboard ============ */
+// Demo PIN, same as the staff PIN in the other Moko demos. A PIN in a web page is a screen lock, not real security.
+const OWNER_PIN='1234';let OWN_OK=false,OSAMPLE=false,OFILTER='all',OSHOW=40;
+const backHome=()=>{document.onpointermove=null;history.replaceState(null,'',location.pathname);if(S.joined)shell();else joinScreen()};
+function ownerPin(e){
+  if(e&&e.preventDefault)e.preventDefault();document.onpointermove=null;if(OWN_OK)return ownerDash();
+  view.innerHTML=`<div class="screen own"><div class="hud"><span>${esc(CAFE.name)}</span><span>Owner only</span></div>
+   <h1>Owner dashboard</h1><p class="sub">Enter the owner PIN.</p>
+   <form class="pinbox" id="pf" autocomplete="off"><input id="pn" type="password" inputmode="numeric" maxlength="8" aria-label="Owner PIN"><button class="btn" type="submit">Open</button></form>
+   <div class="err" id="pe" style="margin-top:8px;min-height:18px"></div><button class="btn q" type="button" id="pb">Back</button>
+   <p class="note">Demo PIN: ${OWNER_PIN}. Replace it before the real cafe uses this.</p></div>`;
+  kit(view);$('#pb').onclick=backHome;
+  $('#pf').onsubmit=ev=>{ev.preventDefault();if($('#pn').value===OWNER_PIN){OWN_OK=true;ownerDash()}else{$('#pe').textContent='Wrong PIN.';$('#pn').value='';vib([30,40,30])}}}
+function sampleLog(){const n=Date.now(),H=36e5;const r=[];
+  for(let i=0;i<24;i++){const t=n-i*5*H,k=i%6;
+    if(k===0)r.push({t,type:'coins',n:20,why:'Joined Wi-Fi'});else if(k===1)r.push({t,type:'coins',n:5,why:'Game win'});
+    else if(k===2)r.push({t,type:'issued',code:'TPB-'+(1000+i),pct:10,coins:60});
+    else if(k===3)r.push({t,type:'used',bill:'B'+(2040+i),code:'TPB-'+(1000+i-1),pct:10,rs:Math.round((180+i*9)*.1),amt:180+i*9,coins:60});
+    else if(k===4&&i%2)r.push({t,type:'rejected',bill:'B'+(2040+i-5),why:'Bill number already used'});
+    else r.push({t,type:'coins',n:10,why:'Friend joined'})}
+  return r}
+const fmtT=t=>{const d=new Date(t),sd=new Date().toDateString()===d.toDateString();return (sd?'':d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+' ')+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})};
+function ownerDash(){
+  const L=(OSAMPLE?sampleLog():OL),d0=new Date();d0.setHours(0,0,0,0);const day=d0.getTime(),wk=day-6*864e5;
+  const sum=from=>{const e=L.filter(x=>x.t>=from);const u=e.filter(x=>x.type==='used');return{bills:u.length,saved:u.reduce((a,x)=>a+(x.rs||0),0),iss:e.filter(x=>x.type==='issued').length,coins:e.filter(x=>x.type==='coins').reduce((a,x)=>a+x.n,0),rej:e.filter(x=>x.type==='rejected').length}};
+  const T=sum(day),W7=sum(wk);
+  const tile=(a,b)=>`<div><b>${a}</b><span>${b}</span></div>`;
+  const filt={all:()=>true,bills:x=>x.type==='used',coupons:x=>x.type==='issued'||x.type==='used',coins:x=>x.type==='coins',rejected:x=>x.type==='rejected'};
+  const rows=L.filter(filt[OFILTER]);
+  const used=new Set(L.filter(x=>x.type==='used').map(x=>x.code));const pend=L.filter(x=>x.type==='issued'&&!used.has(x.code)).length;
+  const lab={used:'Used',issued:'Issued',coins:'Coins',rejected:'Refused'};
+  const line=x=>x.type==='used'?[`Bill ${esc(x.bill)} · ${x.pct}% off`,`${esc(x.code)} · ₹${x.amt} bill · saved ₹${x.rs}`]:x.type==='issued'?[`Coupon ${esc(x.code)} · ${x.pct}%`,used.has(x.code)?'Used':'Not used yet']:x.type==='rejected'?[`Bill ${esc(x.bill)} refused`,esc(x.why)]:[`+${x.n} coins`,esc(x.why)];
+  view.innerHTML=`<div class="screen own" id="od"><div class="hud"><span>${esc(CAFE.name)}</span><span>Owner</span></div>
+   <h1>Owner dashboard</h1>
+   ${OSAMPLE?'<div class="osample">Sample data. These numbers are made up.</div>':'<p class="sub">Live log from this phone.</p>'}
+   <div class="owh">Today</div><div class="otot">${tile(T.bills,'Bills used')}${tile('₹'+T.saved,'Discount given')}${tile(T.iss,'Coupons issued')}${tile(T.coins,'Coins added')}${tile(T.rej,'Refused')}${tile(pend,'Open coupons')}</div>
+   <div class="owh">This week</div><div class="otot">${tile(W7.bills,'Bills used')}${tile('₹'+W7.saved,'Discount given')}${tile(W7.iss,'Coupons issued')}${tile(W7.coins,'Coins added')}${tile(W7.rej,'Refused')}</div>
+   <div class="owh">Newest first</div>
+   <div class="ochips">${[['all','All'],['bills','Bills'],['coupons','Coupons'],['coins','Coins'],['rejected','Refused']].map(([k,l])=>`<button type="button" data-f="${k}" class="${OFILTER===k?'on':''}">${l}</button>`).join('')}</div>
+   <div id="ol">${rows.length?rows.slice(0,OSHOW).map(x=>{const l=line(x);return `<div class="oev"><span class="tg ${x.type}">${lab[x.type]}</span><div class="m">${l[0]}<small>${l[1]}</small></div><time>${fmtT(x.t)}</time></div>`}).join(''):'<div class="oempty">Nothing yet. Bills, coupons and coins show here as customers use this app on this phone.</div>'}</div>
+   ${rows.length>OSHOW?'<button class="btn q" type="button" id="om">Show more</button>':''}
+   <button class="btn q" type="button" id="os">${OSAMPLE?'Back to live data':'Show sample data'}</button>
+   <button class="btn" type="button" id="ob">Close dashboard</button>
+   <p class="note">Each phone keeps its own log. A cafe with many customer phones needs one shared database. This demo cannot see other phones.</p></div>`;
+  kit(view);
+  $$('.ochips button').forEach(b=>b.onclick=()=>{OFILTER=b.dataset.f;OSHOW=40;ownerDash()});
+  const m=$('#om');if(m)m.onclick=()=>{OSHOW+=40;const y=$('#od').scrollTop;ownerDash();$('#od').scrollTop=y};
+  $('#os').onclick=()=>{OSAMPLE=!OSAMPLE;OSHOW=40;ownerDash()};$('#ob').onclick=()=>{OWN_OK=false;backHome()}}
+
 /* ============ boot ============ */
-try{if(/[?&]setup/.test(location.search)){setupScreen()}else if(S.joined){shell()}else{joinScreen()}}catch(e){try{localStorage.removeItem(KEY)}catch(_){}S=fresh();joinScreen()}
+try{if(/[?&]owner/.test(location.search)){ownerPin()}else if(/[?&]setup/.test(location.search)){setupScreen()}else if(S.joined){shell()}else{joinScreen()}}catch(e){try{localStorage.removeItem(KEY)}catch(_){}S=fresh();joinScreen()}
 </script>
 </body>
 </html>
