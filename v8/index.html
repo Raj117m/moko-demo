@@ -348,6 +348,55 @@ h1.ph em{font-style:italic;color:var(--cherry)}
 .oev time{flex:none;font-size:11px;color:var(--mute);text-align:right}
 .oempty{text-align:center;color:var(--mute);padding:28px 10px;font-size:13px}
 .osample{background:var(--gold);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:600;margin-top:12px}
+
+/* ===== location lock ===== */
+.lpin{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);position:relative;margin:0 auto 6px;color:currentColor}
+.lpin svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6}
+.lpin i{position:absolute;inset:0;border-radius:50%;border:1.5px solid currentColor;animation:lping 1.4s var(--prem) infinite}
+.lpin.ok i,.lpin.no i{animation:none;opacity:0}.lpin.ok{background:#6E7355;color:#fff}.lpin.no{color:#ff6b84;background:rgba(210,4,45,.16)}
+@keyframes lping{from{transform:scale(1);opacity:.7}to{transform:scale(1.7);opacity:0}}
+.lcs{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;padding:8px 0 4px}.lcs .sub{max-width:290px}.lcs h1{font-size:22px}
+.lcs .lpin{background:var(--sand)}.lcs .lpin.no{color:var(--cherry)}
+.screen.dark .link{color:#cdb99c}
+.mcard .worth{font:600 10.5px var(--mono);letter-spacing:1px;margin-top:3px;opacity:.85}
+.vcard:before{content:"Welcome gift"}
+/* ===== owner settings ===== */
+.oseg{display:grid;grid-template-columns:1fr 1fr;background:var(--sand);border-radius:12px;padding:4px;margin-top:12px}
+.oseg button{padding:9px 0;border-radius:9px;font-weight:600;font-size:13px;color:var(--mute);transition:background .3s,color .3s}
+.oseg button.on{background:var(--card);color:var(--brown);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.oset{background:var(--card);border-radius:14px;padding:12px;margin-top:10px;box-shadow:0 1px 1px rgba(58,42,31,.08)}
+.oset input{width:100%;min-width:0;background:rgba(58,42,31,.04);border:1.5px solid var(--line);border-radius:10px;padding:10px 11px;font-size:16px;outline:none;color:var(--brown)}
+.oset input:focus{border-color:var(--brown)}.oset input.bad{border-color:var(--cherry)}
+.oset label>span{display:block;font:600 9px var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin-bottom:5px}
+.orow{display:flex;align-items:center;gap:8px}
+.oset .orow>span{display:block;flex:1;font:600 14px "Segoe UI",system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--brown);margin:0}
+.orow em{font:400 24px var(--serif);font-style:normal}.orow input{width:100px;flex:none;text-align:right;font:400 22px var(--serif)}
+.og3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.ohint{font-size:11.5px;color:var(--mute);margin-top:8px;line-height:1.45}
+.oset .btn.q{margin-top:10px}
+.thms{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.thm{background:var(--card);border:2px solid transparent;border-radius:14px;padding:12px;text-align:left;box-shadow:0 1px 1px rgba(58,42,31,.08);transition:border-color .3s,transform .3s var(--spring)}
+.thm.on{border-color:var(--brown)}.thm:active{transform:scale(.97)}
+.thm .sw{display:flex;margin-bottom:8px}.thm .sw i{width:22px;height:22px;border-radius:50%;border:2px solid var(--card);margin-right:-6px}
+.thm b{display:block;font:400 18px var(--serif)}.thm small{font-size:11px;color:var(--mute);line-height:1.3;display:block;margin-top:2px}
+/* ===== Christmas theme: cherry red ground, olive, cream, snow ===== */
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:58}
+body.xmas{background:#7E0B1F;--bg:#F7EFDF;--card:#FFFAF0;--line:#EADCC0;--sand:#EFE3C8;--brown:#33401C;--ink:#33401C;--mocha:#5C6B34;--mute:#7B7660;--sage:#5C6B34}
+.xmas #app{background:#B0102B}
+.xmas .top{background:linear-gradient(#B0102B 62%,rgba(176,16,43,0))}
+.xmas .top .wordmark{color:#F7EFDF}.xmas .top .wordmark i{color:#F3D58A}
+.xmas .tabs{background:linear-gradient(rgba(176,16,43,0),#B0102B 46%)}
+.xmas .tabs button{color:rgba(247,239,223,.7)}.xmas .tabs button.on{color:#F7EFDF}.xmas .tabs .ind{background:#5C6B34;box-shadow:0 8px 18px rgba(40,10,10,.35)}
+.xmas .page>.kick,.xmas .page>h1.ph,.xmas .page>.sub,.xmas .page>.reset,.xmas .page>.fine{color:#F7EFDF}
+.xmas h1.ph em{color:#F3D58A}.xmas .kick:before{background:#F3D58A}
+.xmas .hero0{background:linear-gradient(165deg,#C3122F,#8E0C22)}
+.xmas .btn:not(.cream):not(.q){background:#5C6B34;box-shadow:0 8px 20px rgba(51,64,28,.3)}
+.xmas .screen.dark .btn:not(.cream):not(.q),.xmas .wsetup .btn:not(.cream):not(.q){background:#C3122F;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.xmas .mcard{background:linear-gradient(150deg,#6B7B3E,#46542A);color:#F7EFDF}
+.xmas .mcard .lab,.xmas .mcard .n small,.xmas .mfoot,.xmas .mcard .worth{color:#E9DDBB}
+.xmas .mcard:after{background:radial-gradient(circle at 0 50%,#B0102B 3.5px,transparent 4px) 0 0/10px 14px}
+.xmas .cab{background:linear-gradient(160deg,#6B7B3E,#3E4A22 60%,#2F3819)}
+.xmas .pill .rg{background:conic-gradient(var(--cherry) calc(var(--p)*1%),rgba(51,64,28,.14) 0)}
 </style>
 </head>
 <body>
@@ -362,7 +411,48 @@ h1.ph em{font-style:italic;color:var(--cherry)}
 const CAFE={name:'Third Place Brew',where:'Block 2, Hiranandani Meadows',ig:'thirdplacebrew'};
 const HARD_CAP=25;
 const DEMO=true; // testing: unlimited plays and no daily game-coin cap. Set false to go live (3 plays, 10 coins a day).
-const EARN={join:20,ig:10,ref:10,refMax:3,playsPerDay:DEMO?Infinity:3,gameCoinsPerDay:DEMO?Infinity:10};
+const EARN={join:20,ig:5,ref:5,refMax:3,playsPerDay:DEMO?Infinity:3,gameCoinsPerDay:DEMO?Infinity:10};
+/* ===== owner settings: coin value, coins given, cafe location, theme (saved on this phone) ===== */
+const CKEY='tpb_cfg';const CFG={rs:1,join:20,ig:5,ref:5,lat:19.2551,lng:72.9769,rad:150,theme:'classic'};
+try{Object.assign(CFG,JSON.parse(localStorage.getItem(CKEY)||'{}'))}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CFG))}catch(e){}};
+function applyCfg(){EARN.join=CFG.join;EARN.ig=CFG.ig;EARN.ref=CFG.ref}applyCfg();
+const rs=n=>'₹'+(+(n*CFG.rs).toFixed(2)).toLocaleString('en-IN');
+let SN=null;
+function snow(on){const app=document.getElementById('app');if(!app)return;
+  if(!on){if(SN){cancelAnimationFrame(SN.raf);SN.c.remove();SN=null}return}
+  if(SN||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const c=document.createElement('canvas');c.id='snow';app.appendChild(c);const x=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);let w=0,h=0;
+  const size=()=>{w=app.clientWidth;h=app.clientHeight;c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#fff'};size();addEventListener('resize',size);
+  const fl=[];for(let i=0;i<48;i++)fl.push({x:Math.random()*w,y:Math.random()*h,r:.7+Math.random()*2.3,s:.2+Math.random()*.55,p:Math.random()*6.28,o:.3+Math.random()*.55});
+  let last=performance.now();
+  const f=t=>{const dt=Math.min(50,t-last)/16.7;last=t;x.clearRect(0,0,w,h);
+    for(const k of fl){k.y+=k.s*dt*(k.r*.45+.6);k.p+=.011*dt;k.x+=Math.sin(k.p)*.32*dt;if(k.y>h+4){k.y=-4;k.x=Math.random()*w}x.globalAlpha=k.o;x.beginPath();x.arc(k.x,k.y,k.r,0,6.2832);x.fill()}
+    SN.raf=requestAnimationFrame(f)};
+  SN={c,raf:requestAnimationFrame(f)}}
+function applyTheme(){const x=CFG.theme==='xmas';document.body.classList.toggle('xmas',x);snow(x);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=x?'#B0102B':'#EFE6D6'}
+
+/* ===== location lock: coins and the Wi-Fi password only inside the cafe ===== */
+const atCafe=()=>!!S.here&&Date.now()-S.here<3*3600e3; // a check lasts 3 hours
+function distM(a,b,c,d){const R=6371e3,t=Math.PI/180,x=Math.sin((c-a)*t/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin((d-b)*t/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function geoCheck(){return new Promise(res=>{if(!navigator.geolocation)return res({e:'none'});
+  navigator.geolocation.getCurrentPosition(p=>{const d=distM(p.coords.latitude,p.coords.longitude,CFG.lat,CFG.lng);res({d,ok:d<=CFG.rad+Math.min(p.coords.accuracy||0,80)})},
+    er=>res({e:er.code===1?'denied':'fail'}),{enableHighAccuracy:true,timeout:12000,maximumAge:60000})})}
+const PIN=`<div class="lpin"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z"/><circle cx="12" cy="10" r="2.6"/></svg><i></i></div>`;
+function locRun(el,next){
+  el.innerHTML=`${PIN}<h1 style="font-size:24px">Checking you are at ${esc(CAFE.name)}</h1><p class="sub" style="margin:0">Coins and the guest Wi-Fi only work inside the cafe.</p>`;
+  liftIn([...el.children],80);
+  geoCheck().then(r=>{
+    if(r.ok){S.here=Date.now();save();el.querySelector('h1').textContent='You are here.';el.querySelector('.lpin').classList.add('ok');vib(14);setTimeout(next,750);return}
+    const head=r.d!=null?`You are ${r.d>=1000?(r.d/1000).toFixed(1)+' km':Math.round(r.d)+' m'} away.`:r.e==='denied'?'Location is turned off.':'We could not find your location.';
+    el.innerHTML=`${PIN.replace('lpin','lpin no')}<h1 style="font-size:24px">${head}</h1><p class="sub" style="margin:0">${r.e==='denied'?'Allow location for this page, then check again. ':''}Coins and the guest Wi-Fi only work inside ${esc(CAFE.name)}.</p><button class="btn" type="button" id="lr">Check again</button>${DEMO?'<button class="link" type="button" id="ld">Demo: I am at the cafe</button>':''}`;
+    kit(el);liftIn([...el.children],60);vib([20,40,20]);
+    $('#lr',el).onclick=()=>locRun(el,next);
+    const dm=$('#ld',el);if(dm)dm.onclick=()=>{S.here=Date.now();save();next()}})}
+function locScreen(next){document.onpointermove=null;view.innerHTML=`<div class="screen dark"><div class="center" id="lc"></div></div>`;locRun($('#lc'),next)}
+function needCafe(fn){if(atCafe())return fn();openSheet(`<div id="lcs" class="lcs"></div>`);locRun($('#lcs'),()=>{closeSheet();setTimeout(fn,300)})}
+
 const limitText=()=>DEMO?'Demo mode: unlimited plays.':`${EARN.playsPerDay-S.plays} plays left today. Up to ${EARN.gameCoinsPerDay} game coins a day.`;
 const limitShort=()=>DEMO?'Unlimited in demo':`${EARN.playsPerDay-S.plays} plays left today`;
 const GCTXT=DEMO?'No limit (demo)':`${EARN.gameCoinsPerDay}/day max`;
@@ -412,7 +502,7 @@ const discountRs=(bill,t)=>Math.round(bill*pctFor(t)/100);
 const usable=t=>S.coins>=t.c&&!(t.first&&S.welcomeUsed);
 const nextTier=()=>TIERS.find(t=>!(t.first&&S.welcomeUsed)&&t.c>S.coins);
 const canPlay=()=>S.plays<EARN.playsPerDay;
-function addCoins(n,why){if(n>0)olog('coins',{n,why});S.coins+=n;S.hist.unshift({n,why,t:Date.now()});save();bump()}
+function addCoins(n,why){if(n>0&&!atCafe()){toast('Coins only work inside the cafe');return}if(n>0)olog('coins',{n,why});S.coins+=n;S.hist.unshift({n,why,t:Date.now()});save();bump()}
 function toEl(el){const p=$('#page');if(!p||!el)return;const r=el.getBoundingClientRect(),q=p.getBoundingClientRect();p.scrollTo({top:p.scrollTop+r.top-q.top-(q.height-r.height)/2,behavior:'smooth'})}
 function fixApp(){const a=$('#app');if(a){a.scrollTop=0;a.scrollLeft=0}if(document.scrollingElement)document.scrollingElement.scrollTop=0}
 function bump(){ringP();const p=$('#cp');if(p){p.textContent=S.coins;p.animate([{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.34,1.4,.64,1)'})}}
@@ -481,7 +571,7 @@ function joinScreen(){
     <div>${wm('wm-w')}</div>
     <div class="eyebrow" data-i>${esc(CAFE.where)}</div>
     <h1 id="jh">Free Wi-Fi.<br><span class="tape" id="tp">Free <em>coins.</em></span></h1>
-    <p class="sub" data-i>Join in twenty seconds. Take 20% off your first order.</p>
+    <p class="sub" data-i>Join in twenty seconds. Get ${EARN.join} coins straight away.</p>
     <div class="stage">
       <div class="glow"></div><div class="gs"></div>
       <div class="it cro" data-p="1.4">${IMG('croissant')}</div>
@@ -604,7 +694,7 @@ function wifiCard(){
   view.innerHTML=`<div class="screen wsetup"><div class="hud"><span>${esc(CAFE.name)}</span><span>Table card</span></div>
    <h1>Scan, join, earn.</h1><p class="sub">Show this one code on the table. The customer scans it once.</p>
    <div class="qrs">
-    <div class="qrc" data-in><div class="qb">${qrSVG(appURL(),'#3A2A1F')}</div><div><i>ONE SCAN</i><b>Get your coins</b><span>Enter your details, then join ${esc(W.ssid)}. 20% off the first order.</span></div></div>
+    <div class="qrc" data-in><div class="qb">${qrSVG(appURL(),'#3A2A1F')}</div><div><i>ONE SCAN</i><b>Get your coins</b><span>Enter your details, then join ${esc(W.ssid)}. ${EARN.join} coins on joining.</span></div></div>
    </div>
    <div class="wlinks"><button class="btn q" type="button" id="we">Edit Wi-Fi</button><button class="btn" type="button" id="wt">Try as customer</button></div>
    <p class="note">Phones cannot join Wi-Fi from a web page, so after the form the app shows the Wi-Fi name and password to pick in Settings.</p></div>`;
@@ -613,6 +703,7 @@ function wifiCard(){
   $('#wt').onclick=()=>{localStorage.removeItem(KEY);S=fresh();S.day=today();save();history.replaceState(null,'',location.pathname);joinScreen()}}
 function connecting(){
   document.onpointermove=null;
+  if(!atCafe())return locScreen(connecting);
   if(W.ssid&&!connecting.ok){
     view.innerHTML=`<div class="screen dark"><div class="center"><div class="hud"><span>Step 2 of 2</span><span>${esc(W.ssid)}</span></div><h1 style="font-size:24px">Join the Wi-Fi</h1><p class="sub">Open Wi-Fi in your phone settings and pick <b>${esc(W.ssid)}</b>${W.pass?`. Password: <b>${esc(W.pass)}</b>`:''}.</p><button class="btn" type="button" id="jd">I have joined</button></div></div>`;
     kit(view);liftIn($$('.center > *',view),90);$('#jd').onclick=()=>{connecting.ok=true;connecting()};return}
@@ -627,7 +718,7 @@ function reward(){
     <div class="eyebrow" data-in>Welcome, ${esc(S.name.split(' ')[0])}</div>
     <div class="bigcoin" id="bc" data-in>0</div>
     <div data-in style="font-weight:600">coins are in your wallet</div>
-    <div class="vcard" id="vc"><b>20% off</b><span>Applied to your first order. Show this at the counter.</span></div>
+    <div class="vcard" id="vc"><b>${EARN.join} coins</b><span>Added to your account. Worth ${rs(EARN.join)}.</span></div>
     <button class="btn cream" id="go" data-in style="margin-top:20px">Continue</button></div></div>`;
   liftIn($$('[data-in]',view),120);
   countTo($('#bc'),EARN.join,1000);slam($('#vc'),1150,-3,$('.screen',view));setTimeout(()=>{pulse($('#bc'),'rgba(255,255,255,.7)');burst($('#bc'));vib([10,30,10])},1000);kit(view);
@@ -663,9 +754,9 @@ function page(anim,dir=0){
     p.animate([{opacity:1,transform:'none',filter:'blur(0)'},{opacity:0,transform:`scale(1.14) translateX(${-dir*10}px)`,filter:'blur(5px)'}],{duration:200,easing:'cubic-bezier(.55,.06,.68,.19)',fill:'forwards'});
     setTimeout(()=>{draw();p.getAnimations().forEach(a=>a.cancel());p.animate([{opacity:0,transform:`scale(.9) translateX(${dir*10}px)`,filter:'blur(5px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:480,easing:'cubic-bezier(.16,1,.3,1)'})},200)
   }else draw()}
-function bind(root){$$('[data-act]',root).forEach(b=>b.onclick=e=>{e.preventDefault();({ig:igSheet,ref:refSheet,goplay:()=>goTab('play'),
+function bind(root){$$('[data-act]',root).forEach(b=>b.onclick=e=>{e.preventDefault();({ig:()=>needCafe(igSheet),ref:()=>needCafe(refSheet),goplay:()=>goTab('play'),
   reset:()=>{localStorage.removeItem(KEY);S=fresh();S.day=today();const c=$('#cta');c&&c.remove();joinScreen()},
-  owner:ownerPin,rules:rulesSheet,redeem:()=>redeemSheet(+b.dataset.i),slot:()=>slotStart(),stop:()=>{$$('.gcard').forEach(g=>g.classList.toggle('sel',g.dataset.act==='stop'));stopStart()}})[b.dataset.act]()})}
+  owner:ownerPin,rules:rulesSheet,redeem:()=>redeemSheet(+b.dataset.i),slot:()=>needCafe(()=>slotStart()),stop:()=>needCafe(()=>{$$('.gcard').forEach(g=>g.classList.toggle('sel',g.dataset.act==='stop'));stopStart()})})[b.dataset.act]()})}
 
 /* ============ membership card + ladder ============ */
 function qr(seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;const n=9;let r='';const f=(x,y)=>`<rect x="${x}" y="${y}" width="3" height="3" fill="#3A2A1F"/>`;
@@ -674,7 +765,7 @@ function qr(seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;const
   return `<svg viewBox="0 0 27 27" width="100%" height="100%">${r}</svg>`}
 function cardHTML(showQr){
   const pct=Math.min(1,S.coins/200),marks=[30,60,100,150,200];
-  return `<div class="mcard${showQr?' hasqr':''}" data-in><div class="sweep"></div><div class="mstamp"><span>THIRD PLACE<b>${S.coins>=30?'★':'TPB'}</b>MEMBER</span></div><div class="mrow"><div><div class="lab">${esc(CAFE.name)} · Member</div><div class="n"><span id="bal">${S.coins}</span><small>COINS</small></div></div>${showQr?`<div class="qr">${qr(S.phone||'tpb')}</div>`:''}</div>
+  return `<div class="mcard${showQr?' hasqr':''}" data-in><div class="sweep"></div><div class="mstamp"><span>THIRD PLACE<b>${S.coins>=30?'★':'TPB'}</b>MEMBER</span></div><div class="mrow"><div><div class="lab">${esc(CAFE.name)} · Member</div><div class="n"><span id="bal">${S.coins}</span><small>COINS</small></div><div class="worth">Worth ${rs(S.coins)}</div></div>${showQr?`<div class="qr">${qr(S.phone||'tpb')}</div>`:''}</div>
    <div class="lad" data-pct="${pct}"><div class="tr"></div><div class="fl"></div><div class="dot"></div>${marks.map(c=>`<div class="tk" style="left:${c/2}%">${c}</div>`).join('')}</div>
    <div class="mfoot"><span>${esc(S.name||'Guest')}</span><span>${nextTier()?`${nextTier().c-S.coins} to ${pctFor(nextTier())}% off`:'Top tier reached'}</span></div></div>`}
 function ladder(el){el.classList.add('lit');tilt(el);const st=$('.mstamp',el);if(st)slam(st,450,-14,el);const l=$('.lad',el),p=+l.dataset.pct*100;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('.fl',l).style.width=p+'%';$('.dot',l).style.left=p+'%'}));const b=$('#bal',el);if(b)countTo(b,S.coins,900,0)}
@@ -757,7 +848,7 @@ function bindArm(){
 document.addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&G&&G.type==='slot'){e.preventDefault();spin()}});
 function outcome(){const r=Math.random();if(r<.05){const s=rnd(6);return[s,s,s]}if(r<.33){const s=rnd(6),o=(s+1+rnd(5))%6,i=rnd(3),a=[s,s,s];a[i]=o;return a}const a=rnd(6),b=(a+1+rnd(5))%6;let c;do{c=rnd(6)}while(c===a||c===b);return[a,b,c]}
 function spin(){
-  if(!G||G.type!=='slot'||G.busy)return;
+  if(!G||G.type!=='slot'||G.busy)return;if(!atCafe()){needCafe(()=>{});return}
   if(!canPlay()){smsg('No plays left today',2500);return}
   S.plays++;save();G.busy=true;playsLabel();smsg('Good luck');$('#pyl').classList.remove('win');
   S.sp=(S.sp||0)+1;const w=S.sp===1?true:luck('slot');let out;if(w){const s=rnd(6);out=[s,s,s];if(Math.random()<.75){const o=(s+1+rnd(5))%6;out[rnd(3)]=o}}else{const a=rnd(6),b=(a+1+rnd(5))%6;let c;do{c=rnd(6)}while(c===a||c===b);out=[a,b,c]}const end=-(STOPIDX-1)*CELL;
@@ -832,7 +923,7 @@ function rulesSheet(){
 
 /* ============ owner dashboard ============ */
 // Demo PIN, same as the staff PIN in the other Moko demos. A PIN in a web page is a screen lock, not real security.
-const OWNER_PIN='1234';let OWN_OK=false,OSAMPLE=false,OFILTER='all',OSHOW=40;
+const OWNER_PIN='1234';let ODT='ov';let OWN_OK=false,OSAMPLE=false,OFILTER='all',OSHOW=40;
 const backHome=()=>{document.onpointermove=null;history.replaceState(null,'',location.pathname);if(S.joined)shell();else joinScreen()};
 function ownerPin(e){
   if(e&&e.preventDefault)e.preventDefault();document.onpointermove=null;if(OWN_OK)return ownerDash();
@@ -852,7 +943,40 @@ function sampleLog(){const n=Date.now(),H=36e5;const r=[];
     else r.push({t,type:'coins',n:10,why:'Friend joined'})}
   return r}
 const fmtT=t=>{const d=new Date(t),sd=new Date().toDateString()===d.toDateString();return (sd?'':d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+' ')+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})};
+const oseg=()=>`<div class="oseg"><button type="button" data-t="ov" class="${ODT==='ov'?'on':''}">Overview</button><button type="button" data-t="set" class="${ODT==='set'?'on':''}">Settings</button></div>`;
+const bindSeg=()=>$$('.oseg button').forEach(b=>b.onclick=()=>{ODT=b.dataset.t;ownerDash()});
+function ownerSet(){
+  const th=(k,n,sw,d)=>`<button type="button" class="thm ${CFG.theme===k?'on':''}" data-th="${k}"><span class="sw">${sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${n}</b><small>${d}</small></button>`;
+  view.innerHTML=`<div class="screen own" id="od"><div class="hud"><span>${esc(CAFE.name)}</span><span>Owner</span></div><h1>Owner dashboard</h1>${oseg()}
+   <div class="owh">Coin value</div>
+   <div class="oset"><label class="orow"><span>1 coin is worth</span><em>₹</em><input id="c_rs" inputmode="decimal" value="${CFG.rs}"></label><p class="ohint" id="c_h"></p></div>
+   <div class="owh">Coins given</div>
+   <div class="oset og3"><label><span>Joining</span><input id="c_join" inputmode="numeric" value="${CFG.join}"></label><label><span>Instagram</span><input id="c_ig" inputmode="numeric" value="${CFG.ig}"></label><label><span>Friend joins</span><input id="c_ref" inputmode="numeric" value="${CFG.ref}"></label></div>
+   <div class="owh">Cafe location</div>
+   <div class="oset"><div class="og3"><label><span>Latitude</span><input id="c_lat" inputmode="decimal" value="${CFG.lat}"></label><label><span>Longitude</span><input id="c_lng" inputmode="decimal" value="${CFG.lng}"></label><label><span>Radius m</span><input id="c_rad" inputmode="numeric" value="${CFG.rad}"></label></div>
+    <button class="btn q" type="button" id="c_here">Use my current location</button><p class="ohint">Customers earn coins and see the Wi-Fi password only inside this circle. Stand in the cafe and tap the button.</p></div>
+   <div class="owh">Look</div>
+   <div class="thms">${th('classic','Classic',['#3A2A1F','#EFE6D6','#D2042D'],'Brown, beige and cherry')}${th('xmas','Christmas',['#B0102B','#5C6B34','#F7EFDF'],'Cherry red, olive, cream and snow')}</div>
+   <div class="owh">Guest Wi-Fi</div>
+   <button class="btn q" type="button" id="c_wifi">Wi-Fi setup and table QR</button>
+   <button class="btn" type="button" id="c_save">Save settings</button>
+   <button class="btn q" type="button" id="ob">Close dashboard</button></div>`;
+  kit(view);bindSeg();
+  const hint=()=>{const v=parseFloat($('#c_rs').value)||0,j=parseInt($('#c_join').value)||0;$('#c_h').textContent=`100 coins are worth ₹${+(100*v).toFixed(2)}. The joining gift is worth ₹${+(j*v).toFixed(2)}.`};hint();$('#c_rs').oninput=hint;$('#c_join').oninput=hint;
+  $$('.thm').forEach(b=>b.onclick=()=>{CFG.theme=b.dataset.th;saveCfg();applyTheme();$$('.thm').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#c_here').onclick=()=>{const b=$('#c_here');if(!navigator.geolocation){btnErr(b);return}btnLoad(b);
+    navigator.geolocation.getCurrentPosition(p=>{$('#c_lat').value=p.coords.latitude.toFixed(6);$('#c_lng').value=p.coords.longitude.toFixed(6);btnOk(b,`Set, accurate to ${Math.round(p.coords.accuracy)} m. Now save.`);setTimeout(()=>btnBack(b),2600)},
+      ()=>{btnBack(b);btnErr(b);toast('Allow location to use this')},{enableHighAccuracy:true,timeout:12000})};
+  $('#c_wifi').onclick=()=>setupScreen(true);
+  $('#c_save').onclick=()=>{$$('.oset input').forEach(i=>i.classList.remove('bad'));
+    const n=(id,lo,hi,int)=>{let v=parseFloat($('#c_'+id).value);if(!isFinite(v))return null;if(int)v=Math.round(v);return v<lo||v>hi?null:v};
+    const v={rs:n('rs',.01,1000),join:n('join',0,500,1),ig:n('ig',0,500,1),ref:n('ref',0,500,1),lat:n('lat',-90,90),lng:n('lng',-180,180),rad:n('rad',20,5000,1)};
+    const bad=Object.keys(v).find(k=>v[k]===null);const b=$('#c_save');
+    if(bad){$('#c_'+bad).classList.add('bad');$('#c_'+bad).focus();btnErr(b);toast('Check the highlighted number');return}
+    Object.assign(CFG,v);saveCfg();applyCfg();btnOk(b,'Saved');setTimeout(()=>btnBack(b),1600)};
+  $('#ob').onclick=()=>{OWN_OK=false;ODT='ov';backHome()}}
 function ownerDash(){
+  if(ODT==='set')return ownerSet();
   const L=(OSAMPLE?sampleLog():OL),d0=new Date();d0.setHours(0,0,0,0);const day=d0.getTime(),wk=day-6*864e5;
   const sum=from=>{const e=L.filter(x=>x.t>=from);const u=e.filter(x=>x.type==='used');return{bills:u.length,saved:u.reduce((a,x)=>a+(x.rs||0),0),iss:e.filter(x=>x.type==='issued').length,coins:e.filter(x=>x.type==='coins').reduce((a,x)=>a+x.n,0),rej:e.filter(x=>x.type==='rejected').length}};
   const T=sum(day),W7=sum(wk);
@@ -863,7 +987,7 @@ function ownerDash(){
   const lab={used:'Used',issued:'Issued',coins:'Coins',rejected:'Refused'};
   const line=x=>x.type==='used'?[`Bill ${esc(x.bill)} · ${x.pct}% off`,`${esc(x.code)} · ₹${x.amt} bill · saved ₹${x.rs}`]:x.type==='issued'?[`Coupon ${esc(x.code)} · ${x.pct}%`,used.has(x.code)?'Used':'Not used yet']:x.type==='rejected'?[`Bill ${esc(x.bill)} refused`,esc(x.why)]:[`+${x.n} coins`,esc(x.why)];
   view.innerHTML=`<div class="screen own" id="od"><div class="hud"><span>${esc(CAFE.name)}</span><span>Owner</span></div>
-   <h1>Owner dashboard</h1>
+   <h1>Owner dashboard</h1>${oseg()}
    ${OSAMPLE?'<div class="osample">Sample data. These numbers are made up.</div>':'<p class="sub">Live log from this phone.</p>'}
    <div class="owh">Today</div><div class="otot">${tile(T.bills,'Bills used')}${tile('₹'+T.saved,'Discount given')}${tile(T.iss,'Coupons issued')}${tile(T.coins,'Coins added')}${tile(T.rej,'Refused')}${tile(pend,'Open coupons')}</div>
    <div class="owh">This week</div><div class="otot">${tile(W7.bills,'Bills used')}${tile('₹'+W7.saved,'Discount given')}${tile(W7.iss,'Coupons issued')}${tile(W7.coins,'Coins added')}${tile(W7.rej,'Refused')}</div>
@@ -874,13 +998,13 @@ function ownerDash(){
    <button class="btn q" type="button" id="os">${OSAMPLE?'Back to live data':'Show sample data'}</button>
    <button class="btn" type="button" id="ob">Close dashboard</button>
    <p class="note">Each phone keeps its own log. A cafe with many customer phones needs one shared database. This demo cannot see other phones.</p></div>`;
-  kit(view);
+  kit(view);bindSeg();
   $$('.ochips button').forEach(b=>b.onclick=()=>{OFILTER=b.dataset.f;OSHOW=40;ownerDash()});
   const m=$('#om');if(m)m.onclick=()=>{OSHOW+=40;const y=$('#od').scrollTop;ownerDash();$('#od').scrollTop=y};
-  $('#os').onclick=()=>{OSAMPLE=!OSAMPLE;OSHOW=40;ownerDash()};$('#ob').onclick=()=>{OWN_OK=false;backHome()}}
+  $('#os').onclick=()=>{OSAMPLE=!OSAMPLE;OSHOW=40;ownerDash()};$('#ob').onclick=()=>{OWN_OK=false;ODT='ov';backHome()}}
 
 /* ============ boot ============ */
-try{if(/[?&]owner/.test(location.search)){ownerPin()}else if(/[?&]setup/.test(location.search)){setupScreen()}else if(S.joined){shell()}else{joinScreen()}}catch(e){try{localStorage.removeItem(KEY)}catch(_){}S=fresh();joinScreen()}
+applyTheme();try{if(/[?&]owner/.test(location.search)){ownerPin()}else if(/[?&]setup/.test(location.search)){setupScreen()}else if(S.joined){shell()}else{joinScreen()}}catch(e){try{localStorage.removeItem(KEY)}catch(_){}S=fresh();joinScreen()}
 </script>
 </body>
 </html>
