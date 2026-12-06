@@ -137,7 +137,8 @@ h2{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--mute);
 #sheet .grab{width:40px;height:4px;border-radius:4px;background:var(--sand);margin:0 auto 14px}
 #sheet h3{font:400 19px var(--serif)}
 .bill{display:flex;gap:10px;margin-top:14px}
-.bill input{flex:1;background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;font-size:16px;outline:none}
+.bill input{flex:1;min-width:0;width:0;background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;font-size:16px;outline:none}
+.bill #bi{flex:.8}
 .bill .btn{width:auto}
 .ticket{background:var(--card);border-radius:18px;padding:16px;margin-top:14px;position:relative;border:1.5px dashed var(--mocha)}
 .ticket .big{font:400 32px var(--serif)}
@@ -397,6 +398,9 @@ body.xmas{background:#7E0B1F;--bg:#F7EFDF;--card:#FFFAF0;--line:#EADCC0;--sand:#
 .xmas .mcard:after{background:radial-gradient(circle at 0 50%,#B0102B 3.5px,transparent 4px) 0 0/10px 14px}
 .xmas .cab{background:linear-gradient(160deg,#6B7B3E,#3E4A22 60%,#2F3819)}
 .xmas .pill .rg{background:conic-gradient(var(--cherry) calc(var(--p)*1%),rgba(51,64,28,.14) 0)}
+.cpick{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:12px}.cpv{font-size:13px;color:var(--mute)}.cpv b{font:400 26px var(--serif);color:var(--brown)}.cpv span{margin:0 4px}
+.cpick input[type=range]{width:100%;margin-top:8px;accent-color:var(--cherry)}.cpe{display:flex;justify-content:space-between;font:600 10px var(--mono);color:var(--mute)}
+.tier .p{font-size:22px}
 </style>
 </head>
 <body>
@@ -408,7 +412,7 @@ body.xmas{background:#7E0B1F;--bg:#F7EFDF;--card:#FFFAF0;--line:#EADCC0;--sand:#
 </div>
 <script>
 /* ============ CONFIG: the discount skeleton (mirrors RULES.md) ============ */
-const CAFE={name:'Third Place Brew',where:'Block 2, Hiranandani Meadows',ig:'thirdplacebrew'};
+const CAFE={name:'Third Place Brew',where:'Block 2, Hiranandani Meadows',ig:'tpb.thane'};
 const HARD_CAP=25;
 const DEMO=true; // testing: unlimited plays and no daily game-coin cap. Set false to go live (3 plays, 10 coins a day).
 const EARN={join:20,ig:5,ref:5,refMax:3,playsPerDay:DEMO?Infinity:3,gameCoinsPerDay:DEMO?Infinity:10};
@@ -456,7 +460,9 @@ function needCafe(fn){if(atCafe())return fn();openSheet(`<div id="lcs" class="lc
 const limitText=()=>DEMO?'Demo mode: unlimited plays.':`${EARN.playsPerDay-S.plays} plays left today. Up to ${EARN.gameCoinsPerDay} game coins a day.`;
 const limitShort=()=>DEMO?'Unlimited in demo':`${EARN.playsPerDay-S.plays} plays left today`;
 const GCTXT=DEMO?'No limit (demo)':`${EARN.gameCoinsPerDay}/day max`;
-const TIERS=[{c:20,p:20,first:true},{c:30,p:5},{c:60,p:10},{c:100,p:15},{c:150,p:20},{c:200,p:25}];
+const TIERS=[{c:10},{c:20},{c:50},{c:100},{c:150},{c:200}]; // coin milestones; every coin is worth CFG.rs rupees off
+const MIN_USE=10; // smallest number of coins a customer can spend
+const capRs=bill=>Math.floor(bill*HARD_CAP/100); // most off one bill: a quarter of the bill
 const WIN_RATE=0.03, DRY_MAX=9; // base chance 3%, plus a guaranteed win after 9 plays in a row without one (so at least 1 win in every 10 plays, about 1 in 10 overall)
 const peek=g=>{const B=(S.bag=S.bag||{}),b=B[g]||(B[g]={n:0,w:rnd(10)});return b.n===b.w};
 const luck=g=>{const B=(S.bag=S.bag||{}),b=B[g]||(B[g]={n:0,w:rnd(10)}),win=b.n===b.w;b.n++;if(b.n>=10){b.n=0;b.w=rnd(10)}save();return win}; // exactly 1 win in each block of 10 plays, at a random spot. Server side in production.
@@ -499,8 +505,8 @@ const mkCode=()=>'TPB-'+Math.random().toString(36).slice(2,6).toUpperCase();
 /* ============ discount engine ============ */
 const pctFor=t=>Math.min(t.p,HARD_CAP);
 const discountRs=(bill,t)=>Math.round(bill*pctFor(t)/100);
-const usable=t=>S.coins>=t.c&&!(t.first&&S.welcomeUsed);
-const nextTier=()=>TIERS.find(t=>!(t.first&&S.welcomeUsed)&&t.c>S.coins);
+const usable=t=>S.coins>=t.c;
+const nextTier=()=>TIERS.find(t=>t.c>S.coins);
 const canPlay=()=>S.plays<EARN.playsPerDay;
 function addCoins(n,why){if(n>0&&!atCafe()){toast('Coins only work inside the cafe');return}if(n>0)olog('coins',{n,why});S.coins+=n;S.hist.unshift({n,why,t:Date.now()});save();bump()}
 function toEl(el){const p=$('#page');if(!p||!el)return;const r=el.getBoundingClientRect(),q=p.getBoundingClientRect();p.scrollTo({top:p.scrollTop+r.top-q.top-(q.height-r.height)/2,behavior:'smooth'})}
@@ -736,7 +742,7 @@ function stopGame(){clearInterval(raf);G=null}
 function goTab(k){const old=S.tab;if(k===old)return;S.tab=k;save();$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===k));tabInd();page(true,Math.sign(ORDER.indexOf(k)-ORDER.indexOf(old)))}
 const HEAD={home:['N°01 · Earn','Collect your <em>first</em> coins.'],play:['N°02 · Play','Two quick <em>games.</em>'],wallet:['N°03 · Your digital card','Show this at the <em>counter.</em>']};
 function head(){const h=HEAD[S.tab];return `<div class="kick" data-in>${h[0]}</div><h1 class="ph" data-in id="ph">${h[1]}</h1>`}
-const bestTier=()=>{let b=-1;TIERS.forEach((t,i)=>{if(usable(t)&&(b<0||pctFor(t)>pctFor(TIERS[b])))b=i});return b};
+const bestTier=()=>S.coins>=MIN_USE?0:-1;
 function cta(){
   let b=$('#cta');const i=-1; // voucher button now lives inside the wallet page
   if(i<0){if(b)b.remove();return}
@@ -767,7 +773,7 @@ function cardHTML(showQr){
   const pct=Math.min(1,S.coins/200),marks=[30,60,100,150,200];
   return `<div class="mcard${showQr?' hasqr':''}" data-in><div class="sweep"></div><div class="mstamp"><span>THIRD PLACE<b>${S.coins>=30?'★':'TPB'}</b>MEMBER</span></div><div class="mrow"><div><div class="lab">${esc(CAFE.name)} · Member</div><div class="n"><span id="bal">${S.coins}</span><small>COINS</small></div><div class="worth">Worth ${rs(S.coins)}</div></div>${showQr?`<div class="qr">${qr(S.phone||'tpb')}</div>`:''}</div>
    <div class="lad" data-pct="${pct}"><div class="tr"></div><div class="fl"></div><div class="dot"></div>${marks.map(c=>`<div class="tk" style="left:${c/2}%">${c}</div>`).join('')}</div>
-   <div class="mfoot"><span>${esc(S.name||'Guest')}</span><span>${nextTier()?`${nextTier().c-S.coins} to ${pctFor(nextTier())}% off`:'Top tier reached'}</span></div></div>`}
+   <div class="mfoot"><span>${esc(S.name||'Guest')}</span><span>${nextTier()?`${nextTier().c-S.coins} more to ${rs(nextTier().c)} off`:'Top tier reached'}</span></div></div>`}
 function ladder(el){el.classList.add('lit');tilt(el);const st=$('.mstamp',el);if(st)slam(st,450,-14,el);const l=$('.lad',el),p=+l.dataset.pct*100;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('.fl',l).style.width=p+'%';$('.dot',l).style.left=p+'%'}));const b=$('#bal',el);if(b)countTo(b,S.coins,900,0)}
 
 /* ============ home ============ */
@@ -884,10 +890,10 @@ function stopStart(){
 function walletV(){
   const bd=S.dob?new Date(S.dob+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long'}):'';
   const bi=bestTier();
-  return cardHTML(true)+(bi>=0?`<div class="usebar" data-in><div><b>${pctFor(TIERS[bi])}% off</b><span>ready to use on this bill</span></div><button class="btn" type="button" data-act="redeem" data-i="${bi}">Use now</button></div>`:'')+`
-  <h2 data-in>Your vouchers</h2>
-  <div class="card" data-in>${TIERS.map((t,i)=>{if(t.first&&S.welcomeUsed)return '';const ok=usable(t);
-    return `<div class="tier ${ok?'':'lock'}" ${ok?`data-act="redeem" data-i="${i}"`:''}><div class="p">${pctFor(t)}<sup>%</sup></div><div class="c"><b>${t.c} coins</b>${t.first?'First order only':pctFor(t)===HARD_CAP?'Top tier':'Any bill'}</div>${ok?'<span class="tag">Use ›</span>':`<span class="done">${t.c-S.coins} to go</span>`}</div>`}).join('')}</div>
+  return cardHTML(true)+(bi>=0?`<div class="usebar" data-in><div><b>${rs(S.coins)} off</b><span>your ${S.coins} coins, ready for this bill</span></div><button class="btn" type="button" data-act="redeem" data-i="${S.coins}">Use now</button></div>`:'')+`
+  <h2 data-in>What coins are worth</h2>
+  <div class="card" data-in>${TIERS.map(t=>{const ok=usable(t);
+    return `<div class="tier ${ok?'':'lock'}" ${ok?`data-act="redeem" data-i="${t.c}"`:''}><div class="p">${rs(t.c)}</div><div class="c"><b>${t.c} coins</b>off any bill</div>${ok?'<span class="tag">Use ›</span>':`<span class="done">${t.c-S.coins} to go</span>`}</div>`}).join('')}</div>
   <h2 data-in>Find us</h2>
   <div class="mapc" data-in>
    <svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="#E9DFCB"/>
@@ -901,25 +907,31 @@ function walletV(){
   <h2 data-in>Messages</h2>
   <div class="card" data-in><div class="row"><span>Birthday${bd?` (${bd})`:''}</span><span>1 a year</span></div><p class="fine" style="text-align:left;padding-bottom:8px">“Happy birthday, ${esc(S.name.split(' ')[0]||'friend')}. Have a lovely day.” That is the only message we send.</p></div>`}
 function mapGo(el){el.classList.add('go');const d=$('#md',el);if(d){const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1800),e=1-Math.pow(1-p,3);d.textContent=Math.round(400-150*e)+' m';if(p<1)requestAnimationFrame(f)})(t0)}}
-function redeemSheet(i){
-  const t=TIERS[i];if(!usable(t))return;const code=mkCode();olog('issued',{code,pct:pctFor(t),coins:t.c});
-  openSheet(`<h3 data-in>${pctFor(t)}% off this bill</h3><p class="sub" data-in style="margin-top:4px">Show this to the cashier. They enter the bill number and amount. Code <b>${code}</b></p>
+function redeemSheet(want){
+  if(S.coins<MIN_USE)return;let use=Math.max(MIN_USE,Math.min(S.coins,want||S.coins));const code=mkCode();olog('issued',{code,coins:use});
+  openSheet(`<h3 data-in>Use coins on this bill</h3><p class="sub" data-in style="margin-top:4px">Show this to the cashier. They enter the bill number and amount. Code <b>${code}</b></p>
+  <div class="cpick" data-in><div class="cpv"><b id="cu">${use}</b> coins <span>=</span> <b id="cr">${rs(use)}</b> off</div>
+   <input type="range" id="cs" min="${MIN_USE}" max="${S.coins}" step="1" value="${use}" aria-label="Coins to use"><div class="cpe"><span>${MIN_USE}</span><span>${S.coins}</span></div></div>
   <div class="bill" data-in><input id="bn" placeholder="Bill no." maxlength="12" autocapitalize="characters" autocomplete="off"><input id="bi" inputmode="numeric" placeholder="Bill ₹" maxlength="6"></div>
-  <div class="ticket" data-in id="tk"><div class="stamp" id="sp">USED</div><div class="eyebrow" style="color:var(--mute)">Voucher</div><div class="big">${pctFor(t)}% off</div><p class="sub" id="tr" style="margin-top:6px">Enter the bill to see the price.</p></div>
-  <button class="btn" data-in id="cf" style="margin-top:14px" disabled>Confirm, spend ${t.c} coins</button>`);
-  let bill=0,bn='';
-  const calc=()=>{bn=$('#bn').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');bill=parseInt($('#bi').value.replace(/\D/g,''),10)||0;if(!bill||bn.length<2){$('#cf').disabled=true;return}const d=discountRs(bill,t);
-    $('#tr').innerHTML=`Bill ₹${bill} − <b>₹${d}</b> = <b>₹${bill-d}</b><br><small>Capped at ${HARD_CAP}% of the bill.</small>`;$('#cf').disabled=false};
-  $('#bi').oninput=calc;$('#bn').oninput=calc;
-  $('#cf').onclick=()=>{if(!bill||bn.length<2||!usable(t))return;
-    if(billsUsed().has(bn)){olog('rejected',{bill:bn,code,why:'Bill number already used'});$('#tr').innerHTML='<b style="color:var(--cherry)">Bill '+esc(bn)+' was already used. One voucher per bill.</b>';vib([30,40,30]);$('#bn').focus();return}
-    const d=discountRs(bill,t);S.coins-=t.c;if(t.first)S.welcomeUsed=true;olog('used',{bill:bn,code,pct:pctFor(t),rs:d,amt:bill,coins:t.c});
-    S.hist.unshift({n:-t.c,why:`${pctFor(t)}% off, saved ₹${d}`,t:Date.now()});save();const cf=$('#cf');btnLoad(cf);setTimeout(()=>btnOk(cf,`Saved ₹${d}`),500);$('#sp').classList.add('in');$('#cp').textContent=S.coins;ringP();
+  <div class="ticket" data-in id="tk"><div class="stamp" id="sp">USED</div><div class="eyebrow" style="color:var(--mute)">Coins off</div><div class="big" id="tb">${rs(use)} off</div><p class="sub" id="tr" style="margin-top:6px">Enter the bill to see the price.</p></div>
+  <button class="btn" data-in id="cf" style="margin-top:14px" disabled>Confirm, spend ${use} coins</button>`);
+  let bill=0,bn='',d=0,spend=use;
+  const calc=()=>{use=+$('#cs').value;$('#cu').textContent=use;$('#cr').textContent=rs(use);
+    bn=$('#bn').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');bill=parseInt($('#bi').value.replace(/\D/g,''),10)||0;
+    const want=+(use*CFG.rs).toFixed(2);d=bill?Math.min(want,capRs(bill)):want;spend=Math.min(use,Math.ceil(d/CFG.rs-1e-9));
+    $('#tb').textContent='₹'+(+d.toFixed(2))+' off';$('#cf').textContent=`Confirm, spend ${spend} coins`;kit($('#sheet'));
+    if(!bill||bn.length<2){$('#cf').disabled=true;$('#tr').textContent='Enter the bill to see the price.';return}
+    $('#tr').innerHTML=`Bill ₹${bill} − <b>₹${+d.toFixed(2)}</b> = <b>₹${+(bill-d).toFixed(2)}</b>${want>d?`<br><small>Most off one bill is ₹${capRs(bill)}, so only ${spend} coins are used.</small>`:''}`;$('#cf').disabled=false};
+  $('#cs').oninput=calc;$('#bi').oninput=calc;$('#bn').oninput=calc;
+  $('#cf').onclick=()=>{if(!bill||bn.length<2||S.coins<spend||spend<1)return;
+    if(billsUsed().has(bn)){olog('rejected',{bill:bn,code,why:'Bill number already used'});$('#tr').innerHTML='<b style="color:var(--cherry)">Bill '+esc(bn)+' was already used. One use per bill.</b>';vib([30,40,30]);$('#bn').focus();return}
+    const off=+d.toFixed(2);S.coins-=spend;olog('used',{bill:bn,code,rs:off,amt:bill,coins:spend});
+    S.hist.unshift({n:-spend,why:`₹${off} off bill ${bn}`,t:Date.now()});save();const cf=$('#cf');btnLoad(cf);setTimeout(()=>btnOk(cf,`Saved ₹${off}`),500);$('#sp').classList.add('in');$('#cp').textContent=S.coins;ringP();
     setTimeout(()=>{closeSheet();page()},1800)}}
 function rulesSheet(){
   openSheet(`<h3 data-in>How coins work</h3><p class="sub" data-in style="margin-top:4px">Coins are never cash. You stack them and trade for a discount.</p>
   <div class="card" data-in><div class="row"><span>Join Wi-Fi</span><span>+${EARN.join}</span></div><div class="row"><span>Follow on Instagram</span><span>+${EARN.ig}</span></div><div class="row"><span>Friend joins (max ${EARN.refMax})</span><span>+${EARN.ref}</span></div><div class="row"><span>Games</span><span>${GCTXT}</span></div></div>
-  <div class="card" data-in><div class="row"><span>Biggest discount</span><span>${HARD_CAP}% of the bill</span></div><div class="row"><span>Vouchers per bill</span><span>1</span></div><div class="row"><span>Welcome 20%</span><span>First order only</span></div></div>`)}
+  <div class="card" data-in><div class="row"><span>1 coin</span><span>${rs(1)} off</span></div><div class="row"><span>Use from</span><span>${MIN_USE} coins</span></div><div class="row"><span>Uses per bill</span><span>1</span></div><div class="row"><span>Most off one bill</span><span>A quarter of the bill</span></div></div>`)}
 
 /* ============ owner dashboard ============ */
 // Demo PIN, same as the staff PIN in the other Moko demos. A PIN in a web page is a screen lock, not real security.
@@ -985,7 +997,7 @@ function ownerDash(){
   const rows=L.filter(filt[OFILTER]);
   const used=new Set(L.filter(x=>x.type==='used').map(x=>x.code));const pend=L.filter(x=>x.type==='issued'&&!used.has(x.code)).length;
   const lab={used:'Used',issued:'Issued',coins:'Coins',rejected:'Refused'};
-  const line=x=>x.type==='used'?[`Bill ${esc(x.bill)} · ${x.pct}% off`,`${esc(x.code)} · ₹${x.amt} bill · saved ₹${x.rs}`]:x.type==='issued'?[`Coupon ${esc(x.code)} · ${x.pct}%`,used.has(x.code)?'Used':'Not used yet']:x.type==='rejected'?[`Bill ${esc(x.bill)} refused`,esc(x.why)]:[`+${x.n} coins`,esc(x.why)];
+  const line=x=>x.type==='used'?[`Bill ${esc(x.bill)} · ₹${x.rs} off`,`${esc(x.code)} · ₹${x.amt} bill · saved ₹${x.rs}`]:x.type==='issued'?[`Coupon ${esc(x.code)} · ${x.coins||''} coins`,used.has(x.code)?'Used':'Not used yet']:x.type==='rejected'?[`Bill ${esc(x.bill)} refused`,esc(x.why)]:[`+${x.n} coins`,esc(x.why)];
   view.innerHTML=`<div class="screen own" id="od"><div class="hud"><span>${esc(CAFE.name)}</span><span>Owner</span></div>
    <h1>Owner dashboard</h1>${oseg()}
    ${OSAMPLE?'<div class="osample">Sample data. These numbers are made up.</div>':'<p class="sub">Live log from this phone.</p>'}
