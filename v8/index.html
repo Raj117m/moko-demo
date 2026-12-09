@@ -401,6 +401,20 @@ body.xmas{background:#7E0B1F;--bg:#F7EFDF;--card:#FFFAF0;--line:#EADCC0;--sand:#
 .cpick{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:12px}.cpv{font-size:13px;color:var(--mute)}.cpv b{font:400 26px var(--serif);color:var(--brown)}.cpv span{margin:0 4px}
 .cpick input[type=range]{width:100%;margin-top:8px;accent-color:var(--cherry)}.cpe{display:flex;justify-content:space-between;font:600 10px var(--mono);color:var(--mute)}
 .tier .p{font-size:22px}
+
+.wj{gap:10px}.wj h1{margin:0}
+.wbox{width:100%;max-width:320px;background:#FFFDF8;color:var(--ink);border-radius:18px;padding:14px 16px;display:grid;gap:8px;text-align:left}
+.wbox i{display:block;font:600 10px var(--mono);letter-spacing:2px;color:var(--cherry);font-style:normal;text-transform:uppercase}
+.wbox b{display:block;font:400 22px/1.15 var(--serif);word-break:break-all}.wbox .btn{margin-top:4px}
+.wsteps{max-width:320px;text-align:left;margin:2px 0;padding-left:20px;font-size:13.5px;line-height:1.55;color:#e6d9c4}.wsteps b{color:#fff}
+.wst{font:600 11px var(--mono);letter-spacing:1px;color:#cdb99c;display:flex;gap:8px;align-items:center;min-height:18px}.wst.ok{color:#bfe3a6}
+.dotl{width:8px;height:8px;border-radius:50%;background:#cdb99c;animation:dotl 1.2s ease-in-out infinite}@keyframes dotl{50%{opacity:.25;transform:scale(.6)}}
+.lockc{background:var(--card);border-radius:18px;padding:22px 18px;margin-top:10px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.lockc h3{font:400 24px/1.1 var(--serif);margin:0}.lockc p{font-size:13.5px;color:var(--mute);margin:0;max-width:290px}.lockc .lpin{background:var(--sand);color:var(--cherry)}.lockc .btn{width:100%}
+.pwn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:var(--brown);color:#EFE6D6;border:0;border-radius:14px;padding:12px 14px;margin:8px 0 2px;font:inherit;cursor:pointer}
+.pwn b{font:400 19px var(--serif)}.pwn span{font-size:12px;color:#cdb99c}
+.oset .orow input{min-width:0}.orow.ostk{display:grid;gap:4px;margin-top:8px}.orow.ostk input{width:100%;text-align:left;font-size:18px}.ostat{margin-top:8px}
+@media (prefers-reduced-motion: reduce){.dotl{animation:none}}
 </style>
 </head>
 <body>
@@ -455,7 +469,91 @@ function locRun(el,next){
     $('#lr',el).onclick=()=>locRun(el,next);
     const dm=$('#ld',el);if(dm)dm.onclick=()=>{S.here=Date.now();save();next()}})}
 function locScreen(next){document.onpointermove=null;view.innerHTML=`<div class="screen dark"><div class="center" id="lc"></div></div>`;locRun($('#lc'),next)}
-function needCafe(fn){if(atCafe())return fn();openSheet(`<div id="lcs" class="lcs"></div>`);locRun($('#lcs'),()=>{closeSheet();setTimeout(fn,300)})}
+function needCafe(fn){if(inCafe())return fn();openSheet(`<div id="lcs" class="lcs"></div>`);(API?wifiRun:locRun)($('#lcs'),()=>{closeSheet();setTimeout(fn,300)})}
+
+
+/* ===== Shared Google Sheet (backend/wifi_sheet.gs). Empty API = demo mode, everything stays on this phone. ===== */
+const API=''; // paste the Web app URL from SHEET_SETUP.md here
+async function api(a,o){if(!API)return null;const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({a},o||{})),signal:c.signal});return await r.json()}catch(e){return null}finally{clearTimeout(t)}}
+/* Which network is this phone on? Public address (IPv4) and the IPv6 home prefix. Compared with the cafe's list in the sheet. */
+let NETC={at:0,keys:[]},CNET={at:0,ips:[],ssid:'',changed:''};
+async function myNet(fresh){if(!fresh&&Date.now()-NETC.at<45e3)return NETC.keys;
+  const g=u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);return fetch(u,{cache:'no-store',signal:c.signal}).then(r=>r.text()).then(x=>x.trim()).catch(()=>'').finally(()=>clearTimeout(t))};
+  const [v4,v6]=await Promise.all([g('https://api.ipify.org'),g('https://api6.ipify.org')]);const k=[];
+  if(/^\d{1,3}(\.\d{1,3}){3}$/.test(v4))k.push(v4);if(v6.includes(':'))k.push(v6.split(':').slice(0,4).join(':')+'::/64');
+  NETC={at:Date.now(),keys:k};return k}
+async function cafeNet(fresh){if(!fresh&&Date.now()-CNET.at<120e3)return CNET;const r=await api('cfg');if(r&&r.ok)CNET={at:Date.now(),ips:r.ips||[],ssid:r.ssid||'',changed:r.changed||''};return CNET}
+const onWifi=()=>!!S.wf&&Date.now()-S.wf<30*60e3; // one check lasts 30 minutes
+const inCafe=()=>API?onWifi():atCafe();
+async function wifiCheck(fresh){
+  const [k,c]=await Promise.all([myNet(fresh),cafeNet(fresh)]);
+  if(k.some(x=>c.ips.includes(x))){S.wf=Date.now();save();return {ok:true}}
+  const wt=navigator.connection&&navigator.connection.type; // Android only: 'wifi' or 'cellular'
+  if(wt==='wifi'||!c.ips.length){const g=await geoCheck();
+    if(g.ok){S.wf=Date.now();S.here=Date.now();save();if(wt==='wifi'&&k.length){api('learn',{ips:k});CNET.ips=CNET.ips.concat(k)}return {ok:true}}}
+  return {ok:false}}
+const WIFI_ICO=`<div class="lpin"><svg viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1.3"/></svg><i></i></div>`;
+function wifiRun(el,next){
+  const nm=esc(CNET.ssid||(S.wifi&&S.wifi.ssid)||'the cafe Wi-Fi');
+  el.innerHTML=`${WIFI_ICO}<h1 style="font-size:24px">Checking the cafe Wi-Fi</h1><p class="sub" style="margin:0">Games and coins work on ${nm}, inside ${esc(CAFE.name)}.</p>`;
+  liftIn([...el.children],80);
+  wifiCheck(true).then(r=>{
+    if(r.ok){el.querySelector('h1').textContent='You are on the cafe Wi-Fi.';el.querySelector('.lpin').classList.add('ok');vib(14);setTimeout(next,750);return}
+    const nm2=esc(CNET.ssid||(S.wifi&&S.wifi.ssid)||'the cafe Wi-Fi');
+    el.innerHTML=`${WIFI_ICO.replace('lpin','lpin no')}<h1 style="font-size:24px">Join ${nm2} to play</h1><p class="sub" style="margin:0">Games work only on the cafe Wi-Fi. Your coins and wallet work anywhere.</p>
+     <button class="btn" type="button" id="wr">Check again</button>${S.joined&&S.phone?'<button class="btn cream" type="button" id="wp">Show the Wi-Fi password</button>':''}${DEMO?'<button class="link" type="button" id="wd">Demo: I am on the cafe Wi-Fi</button>':''}`;
+    kit(el);liftIn([...el.children],60);vib([20,40,20]);
+    $('#wr',el).onclick=()=>wifiRun(el,next);
+    const wp=$('#wp',el);if(wp)wp.onclick=()=>{closeSheet();setTimeout(()=>passAgain(),300)};
+    const wd=$('#wd',el);if(wd)wd.onclick=()=>{S.wf=Date.now();S.here=Date.now();save();next()}})}
+
+/* After the form: show the Wi-Fi name and password, copy it, and move on by itself once the phone is on the cafe Wi-Fi. */
+async function wifiJoin(){
+  document.onpointermove=null;
+  view.innerHTML=`<div class="screen dark"><div class="center">${WIFI_ICO}<h1 style="font-size:24px">Getting the Wi-Fi password</h1><p class="sub" style="margin:0">One moment.</p></div></div>`;
+  liftIn($$('.center > *',view),80);
+  const k=await myNet(true),r=await api('join',{name:S.name,phone:S.phone,email:S.email,dob:S.dob,ip:k.join(' '),demo:S.phone===SAMPLE.phone});
+  if(!r||!r.ok||!r.wifi||!r.wifi.ssid){
+    view.innerHTML=`<div class="screen dark"><div class="center">${WIFI_ICO.replace('lpin','lpin no')}<h1 style="font-size:24px">Could not reach the cafe</h1><p class="sub" style="margin:0">${r&&r.e==='phone'?'Check your mobile number.':'Check your mobile data, then try again.'}</p><button class="btn" type="button" id="jr">Try again</button></div></div>`;
+    kit(view);$('#jr').onclick=wifiJoin;return}
+  S.wifi=r.wifi;save();CNET={at:Date.now(),ips:r.ips||[],ssid:r.wifi.ssid,changed:r.wifi.changed||''};
+  wifiShow(()=>{connecting.ok=true;connecting()},'Step 2 of 2')}
+function wifiShow(next,step,back){
+  const w=S.wifi||{},open=!w.pass;document.onpointermove=null;
+  view.innerHTML=`<div class="screen dark"><div class="center wj">
+   <div class="hud"><span>${step||'Wi-Fi'}</span><span>${esc(w.ssid)}</span></div>
+   <h1 style="font-size:26px">Join the Wi-Fi</h1>
+   <div class="wbox"><div><i>Wi-Fi</i><b>${esc(w.ssid)}</b></div>${open?'<div><i>Password</i><b>None</b></div>':`<div><i>Password</i><b id="wpw">${esc(w.pass)}</b></div><button class="btn" type="button" id="wcp">Copy password</button>`}</div>
+   <ol class="wsteps"><li>${open?'':'Copy the password. '}Open your phone's <b>Settings</b>, then <b>Wi-Fi</b>.</li><li>Tap <b>${esc(w.ssid)}</b>${open?'':', paste the password'} and join.</li><li>Come back here. This page moves on by itself.</li></ol>
+   <div class="wst" id="wst"><span class="dotl"></span>Waiting for you to join</div>
+   <button class="btn cream" type="button" id="wj">I have joined</button>${DEMO?'<button class="link" type="button" id="wdm">Demo: I have joined</button>':''}${back?'<button class="link" type="button" id="wbk">Back</button>':''}</div></div>`;
+  kit(view);liftIn($$('.wj > *',view),70);
+  const copy=async()=>{try{await navigator.clipboard.writeText(w.pass);const b=$('#wcp');if(b){btnOk(b,'Password copied');setTimeout(()=>b.isConnected&&btnBack(b),2200)}return true}catch(e){return false}};
+  if(!open){copy();$('#wcp').onclick=copy}
+  let done=false,busy=false;
+  const finish=()=>{if(done)return;done=true;clearInterval(tm);document.removeEventListener('visibilitychange',vis);$('#wst').innerHTML='Connected ✓';$('#wst').classList.add('ok');vib(14);setTimeout(next,700)};
+  const test=async(manual)=>{if(done||busy||!$('#wst'))return;busy=true;const r=await wifiCheck(true);busy=false;if(!$('#wst'))return;
+    if(r.ok)finish();else if(manual){$('#wst').textContent='Not on the cafe Wi-Fi yet. Join it, then tap again.';vib([20,40,20])}};
+  const vis=()=>{if(document.visibilityState==='visible')test()};
+  const tm=setInterval(()=>{if(!$('#wst')){clearInterval(tm);document.removeEventListener('visibilitychange',vis);return}test()},4000);
+  document.addEventListener('visibilitychange',vis);
+  $('#wj').onclick=()=>test(true);
+  const dm=$('#wdm');if(dm)dm.onclick=()=>{S.wf=Date.now();S.here=Date.now();save();finish()};
+  const bk=$('#wbk');if(bk)bk.onclick=()=>{done=true;clearInterval(tm);document.removeEventListener('visibilitychange',vis);back()}}
+/* Returning customer: the owner changed the password. They get the new one with their phone number, no form again. */
+async function passAgain(){
+  const r=await api('wifi',{phone:S.phone,demo:S.phone===SAMPLE.phone});
+  if(!r||!r.ok){toast(r&&r.e==='unknown'?'This number is not signed up yet':'Check your internet and try again');return}
+  S.wifi=r.wifi;save();CNET={at:Date.now(),ips:r.ips||[],ssid:r.wifi.ssid,changed:r.wifi.changed||''};
+  wifiShow(()=>{S.tab='play';save();shell()},'New password',()=>shell())}
+async function pwNote(){
+  if(!API||!S.joined||!S.phone||onWifi())return;const c=await cafeNet();const p=$('#page');
+  if(!p||S.tab!=='home'||$('#pwn'))return;
+  const changed=c.changed&&S.wifi&&c.changed!==S.wifi.changed;
+  const d=document.createElement('button');d.type='button';d.id='pwn';d.className='pwn';
+  d.innerHTML=changed?'<b>New Wi-Fi password</b><span>Tap to see it. No form again.</span>':'<b>Cafe Wi-Fi</b><span>See the Wi-Fi name and password</span>';
+  d.onclick=passAgain;const h=$('#ph',p);p.insertBefore(d,h?h.nextSibling:p.firstChild)}
 
 const limitText=()=>DEMO?'Demo mode: unlimited plays.':`${EARN.playsPerDay-S.plays} plays left today. Up to ${EARN.gameCoinsPerDay} game coins a day.`;
 const limitShort=()=>DEMO?'Unlimited in demo':`${EARN.playsPerDay-S.plays} plays left today`;
@@ -508,7 +606,7 @@ const discountRs=(bill,t)=>Math.round(bill*pctFor(t)/100);
 const usable=t=>S.coins>=t.c;
 const nextTier=()=>TIERS.find(t=>t.c>S.coins);
 const canPlay=()=>S.plays<EARN.playsPerDay;
-function addCoins(n,why){if(n>0&&!atCafe()){toast('Coins only work inside the cafe');return}if(n>0)olog('coins',{n,why});S.coins+=n;S.hist.unshift({n,why,t:Date.now()});save();bump()}
+function addCoins(n,why){if(n>0&&!inCafe()){toast(API?'Coins only work on the cafe Wi-Fi':'Coins only work inside the cafe');return}if(n>0)olog('coins',{n,why});S.coins+=n;S.hist.unshift({n,why,t:Date.now()});save();bump()}
 function toEl(el){const p=$('#page');if(!p||!el)return;const r=el.getBoundingClientRect(),q=p.getBoundingClientRect();p.scrollTo({top:p.scrollTop+r.top-q.top-(q.height-r.height)/2,behavior:'smooth'})}
 function fixApp(){const a=$('#app');if(a){a.scrollTop=0;a.scrollLeft=0}if(document.scrollingElement)document.scrollingElement.scrollTop=0}
 function bump(){ringP();const p=$('#cp');if(p){p.textContent=S.coins;p.animate([{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.34,1.4,.64,1)'})}}
@@ -709,8 +807,9 @@ function wifiCard(){
   $('#wt').onclick=()=>{localStorage.removeItem(KEY);S=fresh();S.day=today();save();history.replaceState(null,'',location.pathname);joinScreen()}}
 function connecting(){
   document.onpointermove=null;
-  if(!atCafe())return locScreen(connecting);
-  if(W.ssid&&!connecting.ok){
+  if(API&&!connecting.ok)return wifiJoin();
+  if(!API&&!atCafe())return locScreen(connecting);
+  if(!API&&W.ssid&&!connecting.ok){
     view.innerHTML=`<div class="screen dark"><div class="center"><div class="hud"><span>Step 2 of 2</span><span>${esc(W.ssid)}</span></div><h1 style="font-size:24px">Join the Wi-Fi</h1><p class="sub">Open Wi-Fi in your phone settings and pick <b>${esc(W.ssid)}</b>${W.pass?`. Password: <b>${esc(W.pass)}</b>`:''}.</p><button class="btn" type="button" id="jd">I have joined</button></div></div>`;
     kit(view);liftIn($$('.center > *',view),90);$('#jd').onclick=()=>{connecting.ok=true;connecting()};return}
   connecting.ok=false;
@@ -753,7 +852,7 @@ function page(anim,dir=0){
   stopGame();fixApp();const p=$('#page');
   const draw=()=>{p.innerHTML=head()+({home:homeV,play:playV,wallet:walletV})[S.tab]();p.scrollTop=0;
     if(anim)reveal(p);const h=$('#ph');if(anim&&h)maskWords(h,140);
-    bind(p);cta();kit(p);ringP();pingW();const pr=$('#prog');p.onscroll=()=>{const m=p.scrollHeight-p.clientHeight;pr.style.transform=`scaleX(${m>0?p.scrollTop/m:0})`};p.onscroll();if(S.tab==='play'&&canPlay())slotStart(true)};
+    bind(p);cta();kit(p);ringP();pingW();const pr=$('#prog');p.onscroll=()=>{const m=p.scrollHeight-p.clientHeight;pr.style.transform=`scaleX(${m>0?p.scrollTop/m:0})`};p.onscroll();if(S.tab==='play'&&canPlay()&&inCafe())slotStart(true);if(S.tab==='home')pwNote()};
   if(dir&&S.tab==='wallet'){const tb=$('.tabs [data-tab=wallet]').getBoundingClientRect(),pr=p.getBoundingClientRect(),x=tb.left-pr.left+tb.width/2,y=tb.top-pr.top;
     draw();p.animate([{clipPath:`circle(0px at ${x}px ${y}px)`},{clipPath:`circle(150% at ${x}px ${y}px)`}],{duration:720,easing:'cubic-bezier(.16,1,.3,1)'})
   }else if(dir&&p.firstElementChild){
@@ -762,7 +861,7 @@ function page(anim,dir=0){
   }else draw()}
 function bind(root){$$('[data-act]',root).forEach(b=>b.onclick=e=>{e.preventDefault();({ig:()=>needCafe(igSheet),ref:()=>needCafe(refSheet),goplay:()=>goTab('play'),
   reset:()=>{localStorage.removeItem(KEY);S=fresh();S.day=today();const c=$('#cta');c&&c.remove();joinScreen()},
-  owner:ownerPin,rules:rulesSheet,redeem:()=>redeemSheet(+b.dataset.i),slot:()=>needCafe(()=>slotStart()),stop:()=>needCafe(()=>{$$('.gcard').forEach(g=>g.classList.toggle('sel',g.dataset.act==='stop'));stopStart()})})[b.dataset.act]()})}
+  owner:ownerPin,rules:rulesSheet,unlock:()=>needCafe(()=>page()),pass:passAgain,redeem:()=>redeemSheet(+b.dataset.i),slot:()=>needCafe(()=>slotStart()),stop:()=>needCafe(()=>{$$('.gcard').forEach(g=>g.classList.toggle('sel',g.dataset.act==='stop'));stopStart()})})[b.dataset.act]()})}
 
 /* ============ membership card + ladder ============ */
 function qr(seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;const n=9;let r='';const f=(x,y)=>`<rect x="${x}" y="${y}" width="3" height="3" fill="#3A2A1F"/>`;
@@ -812,6 +911,7 @@ function refSheet(){
 
 /* ============ play ============ */
 function playV(){
+  if(!inCafe())return `<div class="lockc" data-in>${WIFI_ICO.replace('lpin','lpin no')}<h3>${API?'Games work on the cafe Wi-Fi':'Games work inside the cafe'}</h3><p>${API?`Join ${esc(CNET.ssid||(S.wifi&&S.wifi.ssid)||'the cafe Wi-Fi')} at ${esc(CAFE.name)} to play.`:`Come to ${esc(CAFE.name)} to play.`} Your coins and wallet work anywhere.</p><button class="btn" type="button" data-act="unlock">${API?'I am on the cafe Wi-Fi':'I am at the cafe'}</button>${API&&S.joined&&S.phone?'<button class="btn cream" type="button" data-act="pass">Show the Wi-Fi password</button>':''}</div>`;
   return `<p class="sub" id="pl" data-in style="margin-top:4px">${limitText()}</p>
   <div class="card" data-in>
    <div class="gcard ${canPlay()?'':'off'}" data-act="slot"><div class="gi">${ICON.slot}</div><div style="flex:1"><h3>Lucky cup</h3><p>Pull the lever all the way down.</p></div><span class="tag">Play ›</span></div>
@@ -854,7 +954,7 @@ function bindArm(){
 document.addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&G&&G.type==='slot'){e.preventDefault();spin()}});
 function outcome(){const r=Math.random();if(r<.05){const s=rnd(6);return[s,s,s]}if(r<.33){const s=rnd(6),o=(s+1+rnd(5))%6,i=rnd(3),a=[s,s,s];a[i]=o;return a}const a=rnd(6),b=(a+1+rnd(5))%6;let c;do{c=rnd(6)}while(c===a||c===b);return[a,b,c]}
 function spin(){
-  if(!G||G.type!=='slot'||G.busy)return;if(!atCafe()){needCafe(()=>{});return}
+  if(!G||G.type!=='slot'||G.busy)return;if(!inCafe()){needCafe(()=>page());return}
   if(!canPlay()){smsg('No plays left today',2500);return}
   S.plays++;save();G.busy=true;playsLabel();smsg('Good luck');$('#pyl').classList.remove('win');
   S.sp=(S.sp||0)+1;const w=S.sp===1?true:luck('slot');let out;if(w){const s=rnd(6);out=[s,s,s];if(Math.random()<.75){const o=(s+1+rnd(5))%6;out[rnd(3)]=o}}else{const a=rnd(6),b=(a+1+rnd(5))%6;let c;do{c=rnd(6)}while(c===a||c===b);out=[a,b,c]}const end=-(STOPIDX-1)*CELL;
@@ -969,8 +1069,15 @@ function ownerSet(){
     <button class="btn q" type="button" id="c_here">Use my current location</button><p class="ohint">Customers earn coins and see the Wi-Fi password only inside this circle. Stand in the cafe and tap the button.</p></div>
    <div class="owh">Look</div>
    <div class="thms">${th('classic','Classic',['#3A2A1F','#EFE6D6','#D2042D'],'Brown, beige and cherry')}${th('xmas','Christmas',['#B0102B','#5C6B34','#F7EFDF'],'Cherry red, olive, cream and snow')}</div>
-   <div class="owh">Guest Wi-Fi</div>
-   <button class="btn q" type="button" id="c_wifi">Wi-Fi setup and table QR</button>
+   <div class="owh">Guest Wi-Fi password</div>
+   ${API?`<div class="oset"><label class="orow ostk"><span>Owner key</span><input id="k_key" type="password" value="${esc(CFG.okey||'')}" autocomplete="off"></label>
+    <label class="orow ostk"><span>Wi-Fi name</span><input id="k_ssid" value="${esc(CNET.ssid||'')}" autocapitalize="off" spellcheck="false"></label>
+    <label class="orow ostk"><span>New password</span><input id="k_pass" autocapitalize="off" spellcheck="false" autocomplete="off"></label>
+    <p class="ohint">First change it in the router (JioHome app, or tplinkwifi.net for the TP-Link). Then type the same password here. Customers who already joined get the new one in the app with no form.</p>
+    <button class="btn" type="button" id="k_set">Save new password</button>
+    <button class="btn q" type="button" id="k_ip">This phone is on the cafe Wi-Fi now</button><p class="ohint">Tap this inside the cafe, on the guest Wi-Fi, once. Games only open on this network.</p>
+    <div class="ostat" id="k_st"><button class="btn q" type="button" id="k_ld">Show sign-ups</button></div></div>`:'<p class="ohint">Connect the Google Sheet first (backend/SHEET_SETUP.md). Until then this demo keeps the Wi-Fi on this phone only.</p>'}
+   <button class="btn q" type="button" id="c_wifi">Table QR card</button>
    <button class="btn" type="button" id="c_save">Save settings</button>
    <button class="btn q" type="button" id="ob">Close dashboard</button></div>`;
   kit(view);bindSeg();
@@ -979,7 +1086,16 @@ function ownerSet(){
   $('#c_here').onclick=()=>{const b=$('#c_here');if(!navigator.geolocation){btnErr(b);return}btnLoad(b);
     navigator.geolocation.getCurrentPosition(p=>{$('#c_lat').value=p.coords.latitude.toFixed(6);$('#c_lng').value=p.coords.longitude.toFixed(6);btnOk(b,`Set, accurate to ${Math.round(p.coords.accuracy)} m. Now save.`);setTimeout(()=>btnBack(b),2600)},
       ()=>{btnBack(b);btnErr(b);toast('Allow location to use this')},{enableHighAccuracy:true,timeout:12000})};
-  $('#c_wifi').onclick=()=>setupScreen(true);
+  $('#c_wifi').onclick=()=>setupScreen();
+  if(API){const key=()=>{CFG.okey=$('#k_key').value.trim();saveCfg();return CFG.okey};
+    const bad=(b,r)=>{btnErr(b);toast(!r?'No internet':r.e==='key'?'Wrong owner key':'Check the name and password (8 or more letters)')};
+    cafeNet().then(c=>{const i=$('#k_ssid');if(i&&!i.value)i.value=c.ssid||''});
+    $('#k_set').onclick=async()=>{const b=$('#k_set'),ss=$('#k_ssid').value.trim(),pw=$('#k_pass').value;if(!ss||(pw&&pw.length<8)){bad(b,{e:'bad'});return}
+      btnLoad(b);const r=await api('setpass',{key:key(),ssid:ss,pass:pw});if(r&&r.ok){CNET.at=0;$('#k_pass').value='';btnOk(b,'Saved for every customer');setTimeout(()=>btnBack(b),2200)}else{btnBack(b);bad(b,r)}};
+    $('#k_ip').onclick=async()=>{const b=$('#k_ip');btnLoad(b);const k=await myNet(true);if(!k.length){btnBack(b);bad(b,null);return}
+      const r=await api('addip',{key:key(),ips:k});if(r&&r.ok){CNET.at=0;btnOk(b,'Cafe Wi-Fi saved');setTimeout(()=>btnBack(b),2200)}else{btnBack(b);bad(b,r)}};
+    $('#k_ld').onclick=async()=>{const b=$('#k_ld');btnLoad(b);const r=await api('stats',{key:key()});if(!r||!r.ok){btnBack(b);bad(b,r);return}
+      $('#k_st').innerHTML=`<div class="otot">${[[r.total,'Sign-ups'],[r.ips,'Cafe networks']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>${r.changed?`<p class="ohint">Password last changed ${fmtT(Date.parse(r.changed))}.</p>`:''}${(r.last||[]).map(x=>`<div class="oev"><span class="tg coins">New</span><div class="m">${esc(x.name)}<small>Mobile ending ${esc(x.phone)}</small></div><time>${fmtT(Date.parse(x.t))}</time></div>`).join('')}<p class="ohint">The full list is in the Google Sheet, tab Signups.</p>`}}
   $('#c_save').onclick=()=>{$$('.oset input').forEach(i=>i.classList.remove('bad'));
     const n=(id,lo,hi,int)=>{let v=parseFloat($('#c_'+id).value);if(!isFinite(v))return null;if(int)v=Math.round(v);return v<lo||v>hi?null:v};
     const v={rs:n('rs',.01,1000),join:n('join',0,500,1),ig:n('ig',0,500,1),ref:n('ref',0,500,1),lat:n('lat',-90,90),lng:n('lng',-180,180),rad:n('rad',20,5000,1)};
