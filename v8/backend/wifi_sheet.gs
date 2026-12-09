@@ -7,7 +7,8 @@
      Signups  : every customer form (time, name, phone, email, birthday, network)
      Settings : wifi_name, wifi_password, owner_key, password_changed, cafe_ips
 */
-const SS = SpreadsheetApp.getActiveSpreadsheet();
+const SHEET_ID = '1jsHP4ANer-Hyr6EGvB85RMyrV1AxF6zVw6YMC7DqkGg';   // the Sheet's id from its link; empty = the Sheet this script is inside
+const SS = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
 const HEAD = { Signups: ['Time', 'Name', 'Phone', 'Email', 'Birthday', 'Network'], Settings: ['Key', 'Value'] };
 const IP_DAYS = 7;      // a cafe network address is forgotten after 7 days without use
 const IP_MAX = 12;      // keep at most 12 cafe network addresses
@@ -20,7 +21,7 @@ function tab(name) {
 
 function setup() {            // run once from the editor
   tab('Signups');
-  const want = { wifi_name: '', wifi_password: '', owner_key: 'change-me', password_changed: '', cafe_ips: '' };
+  const want = { wifi_name: '', wifi_password: '', owner_key: 'tpb-' + Utilities.getUuid().slice(0, 8), password_changed: '', cafe_ips: '' };
   const have = settings();
   Object.keys(want).forEach(k => { if (!(k in have)) tab('Settings').appendRow([k, want[k]]); });
 }

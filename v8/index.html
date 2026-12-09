@@ -473,7 +473,7 @@ function needCafe(fn){if(inCafe())return fn();openSheet(`<div id="lcs" class="lc
 
 
 /* ===== Shared Google Sheet (backend/wifi_sheet.gs). Empty API = demo mode, everything stays on this phone. ===== */
-const API=''; // paste the Web app URL from SHEET_SETUP.md here
+const API='https://script.google.com/macros/s/AKfycbw1YD-lqBYcTsUAw-02UphzpB2arxK3LbhNser9o9tsDcm3mtqfTHSIP0ZvducIzDquIw/exec'; // Google Sheet web app (backend/wifi_sheet.gs)
 async function api(a,o){if(!API)return null;const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
   try{const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({a},o||{})),signal:c.signal});return await r.json()}catch(e){return null}finally{clearTimeout(t)}}
 /* Which network is this phone on? Public address (IPv4) and the IPv6 home prefix. Compared with the cafe's list in the sheet. */
@@ -514,8 +514,8 @@ async function wifiJoin(){
   view.innerHTML=`<div class="screen dark"><div class="center">${WIFI_ICO}<h1 style="font-size:24px">Getting the Wi-Fi password</h1><p class="sub" style="margin:0">One moment.</p></div></div>`;
   liftIn($$('.center > *',view),80);
   const k=await myNet(true),r=await api('join',{name:S.name,phone:S.phone,email:S.email,dob:S.dob,ip:k.join(' '),demo:S.phone===SAMPLE.phone});
-  if(!r||!r.ok||!r.wifi||!r.wifi.ssid){
-    view.innerHTML=`<div class="screen dark"><div class="center">${WIFI_ICO.replace('lpin','lpin no')}<h1 style="font-size:24px">Could not reach the cafe</h1><p class="sub" style="margin:0">${r&&r.e==='phone'?'Check your mobile number.':'Check your mobile data, then try again.'}</p><button class="btn" type="button" id="jr">Try again</button></div></div>`;
+  if(!r||!r.ok||!r.wifi||!r.wifi.ssid){const noset=r&&r.ok;
+    view.innerHTML=`<div class="screen dark"><div class="center">${WIFI_ICO.replace('lpin','lpin no')}<h1 style="font-size:24px">${noset?'Wi-Fi not set up yet':'Could not reach the cafe'}</h1><p class="sub" style="margin:0">${noset?'Your details are saved. Ask the staff to add the Wi-Fi in the owner settings.':r&&r.e==='phone'?'Check your mobile number.':'Check your mobile data, then try again.'}</p><button class="btn" type="button" id="jr">Try again</button></div></div>`;
     kit(view);$('#jr').onclick=wifiJoin;return}
   S.wifi=r.wifi;save();CNET={at:Date.now(),ips:r.ips||[],ssid:r.wifi.ssid,changed:r.wifi.changed||''};
   wifiShow(()=>{connecting.ok=true;connecting()},'Step 2 of 2')}
