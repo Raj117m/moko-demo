@@ -9,14 +9,25 @@
 */
 const SHEET_ID = '1jsHP4ANer-Hyr6EGvB85RMyrV1AxF6zVw6YMC7DqkGg';   // the Sheet's id from its link; empty = the Sheet this script is inside
 const SS = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
-const HEAD = { Signups: ['Time', 'Name', 'Phone', 'Email', 'Birthday', 'Network'], Settings: ['Key', 'Value'] };
+const HEAD = { Signups: ['Time', 'Name', 'Phone', 'Email', 'Birthday', 'Network', 'Coins', 'Visits', 'Last visit'], Settings: ['Key', 'Value'] };
 const IP_DAYS = 7;      // a cafe network address is forgotten after 7 days without use
 const IP_MAX = 12;      // keep at most 12 cafe network addresses
 
 function tab(name) {
   let s = SS.getSheetByName(name);
-  if (!s) { s = SS.insertSheet(name); s.appendRow(HEAD[name]); s.setFrozenRows(1); }
+  if (!s) { s = SS.insertSheet(name); s.appendRow(HEAD[name]); s.setFrozenRows(1); return s; }
+  const h = HEAD[name], have = s.getRange(1, 1, 1, h.length).getValues()[0];
+  if (have.join('|') !== h.join('|')) s.getRange(1, 1, 1, h.length).setValues([h]);   // add new columns to an old sheet
   return s;
+}
+
+// one row per customer, found by mobile number (column C)
+function findRow(phone) {
+  const s = tab('Signups'), n = s.getLastRow() - 1;
+  if (n < 1) return 0;
+  const v = s.getRange(2, 3, n, 1).getValues();
+  for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]).replace(/\D/g, '') === phone) return i + 2;
+  return 0;
 }
 
 function setup() {            // run once from the editor
@@ -28,7 +39,7 @@ function setup() {            // run once from the editor
 
 function settings() {
   const o = {};
-  tab('Settings').getDataRange().getValues().slice(1).forEach(r => { if (r[0]) o[String(r[0])] = String(r[1]); });
+  tab('Settings').getDataRange().getValues().slice(1).forEach(r => { if (r[0]) o[String(r[0])] = String(r[1]).trim(); });
   return o;
 }
 
@@ -67,10 +78,28 @@ function doPost(e) {
 
     if (b.a === 'cfg') return out({ ok: true, ssid: C.wifi_name, changed: C.password_changed, ips: ips });
 
-    if (b.a === 'join') {        // new customer form: save it, give the Wi-Fi password
+    if (b.a === 'join') {        // form: new customer gets a row; a returning number gets its coins back, no second row
       if (!/^[6-9]\d{9}$/.test(b.phone || '')) return out({ ok: false, e: 'phone' });
-      if (!b.demo) tab('Signups').appendRow([new Date(), clean(b.name), "'" + b.phone, clean(b.email), clean(b.dob), clean(b.ip)]);
-      return out({ ok: true, wifi: wifi, ips: ips });
+      const row = b.demo ? 0 : findRow(b.phone);
+      if (row) {
+        const s = tab('Signups'), r = s.getRange(row, 1, 1, 9).getValues()[0];
+        s.getRange(row, 8, 1, 2).setValues([[(+r[7] || 1) + 1, new Date()]]);
+        return out({ ok: true, wifi: wifi, ips: ips, returning: true, coins: +r[6] || 0, name: String(r[1] || '') });
+      }
+      if (!b.demo) tab('Signups').appendRow([new Date(), clean(b.name), "'" + b.phone, clean(b.email), clean(b.dob), clean(b.ip), 0, 1, new Date()]);
+      return out({ ok: true, wifi: wifi, ips: ips, returning: false });
+    }
+
+    if (b.a === 'sync') {        // the phone reports its coins; first open of a new day counts as a visit
+      if (!/^\d{10}$/.test(b.phone || '')) return out({ ok: false, e: 'phone' });
+      const row = findRow(b.phone);
+      if (!row) return out({ ok: false, e: 'unknown' });
+      const s = tab('Signups'), r = s.getRange(row, 7, 1, 3).getValues()[0];
+      const coins = Math.max(0, Math.min(100000, Math.round(+b.coins || 0)));
+      const last = r[2] instanceof Date ? r[2] : null;
+      const newDay = !last || Utilities.formatDate(last, 'Asia/Kolkata', 'yyyyMMdd') !== Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyyMMdd');
+      s.getRange(row, 7, 1, 3).setValues([[coins, (+r[1] || 1) + (b.visit && newDay ? 1 : 0), new Date()]]);
+      return out({ ok: true });
     }
 
     if (b.a === 'wifi') {        // returning customer after a password change: no form again
@@ -84,17 +113,17 @@ function doPost(e) {
     }
 
     // owner only below
-    if (!C.owner_key || C.owner_key === 'change-me' || b.key !== C.owner_key) return out({ ok: false, e: 'key' });
+    if (!C.owner_key || C.owner_key === 'change-me' || String(b.key || '').trim() !== C.owner_key) return out({ ok: false, e: 'key' });
 
     if (b.a === 'setpass') {
       const ssid = String(b.ssid || '').trim(), pass = String(b.pass || '');
-      if (!ssid || (pass && pass.length < 8)) return out({ ok: false, e: 'bad' });
+      if (!ssid || pass.length < 8) return out({ ok: false, e: 'bad' });
       put('wifi_name', ssid); put('wifi_password', pass); put('password_changed', new Date().toISOString());
       return out({ ok: true });
     }
     if (b.a === 'addip') { if (Array.isArray(b.ips)) addIps(C, b.ips.slice(0, 2).map(String)); return out({ ok: true }); }
     if (b.a === 'stats') {
-      const rows = tab('Signups').getDataRange().getValues().slice(1);
+      const rows = tab('Signups').getDataRange().getValues().slice(1).filter(r => String(r[2]).replace(/\D/g, ''));
       return out({ ok: true, total: rows.length, ssid: C.wifi_name, changed: C.password_changed, ips: ips.length,
         last: rows.slice(-10).reverse().map(r => ({ t: r[0], name: r[1], phone: String(r[2]).slice(-4) })) });
     }

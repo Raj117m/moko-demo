@@ -360,7 +360,7 @@ h1.ph em{font-style:italic;color:var(--cherry)}
 .lcs .lpin{background:var(--sand)}.lcs .lpin.no{color:var(--cherry)}
 .screen.dark .link{color:#cdb99c}
 .mcard .worth{font:600 10.5px var(--mono);letter-spacing:1px;margin-top:3px;opacity:.85}
-.vcard:before{content:"Welcome gift"}
+.vcard:before{content:"Welcome gift"}.vcard.back:before{content:"Welcome back"}
 /* ===== owner settings ===== */
 .oseg{display:grid;grid-template-columns:1fr 1fr;background:var(--sand);border-radius:12px;padding:4px;margin-top:12px}
 .oseg button{padding:9px 0;border-radius:9px;font-weight:600;font-size:13px;color:var(--mute);transition:background .3s,color .3s}
@@ -519,7 +519,7 @@ async function wifiJoin(){
   if(!r||!r.ok||!r.wifi||!r.wifi.ssid){const noset=r&&r.ok;
     view.innerHTML=`<div class="screen dark"><div class="center">${WIFI_ICO.replace('lpin','lpin no')}<h1 style="font-size:24px">${noset?'Wi-Fi not set up yet':'Could not reach the cafe'}</h1><p class="sub" style="margin:0">${noset?'Your details are saved. Ask the staff to add the Wi-Fi in the owner settings.':r&&r.e==='phone'?'Check your mobile number.':'Check your mobile data, then try again.'}</p><button class="btn" type="button" id="jr">Try again</button></div></div>`;
     kit(view);$('#jr').onclick=wifiJoin;return}
-  S.wifi=r.wifi;save();CNET={at:Date.now(),ips:r.ips||[],ssid:r.wifi.ssid,changed:r.wifi.changed||''};
+  S.wifi=r.wifi;if(r.returning){S.back={coins:+r.coins||0};if(r.name)S.name=r.name}else delete S.back;save();CNET={at:Date.now(),ips:r.ips||[],ssid:r.wifi.ssid,changed:r.wifi.changed||''};
   wifiShow(()=>{connecting.ok=true;connecting()},'Step 2 of 2')}
 function wifiShow(next,step,back){
   const w=S.wifi||{},open=!w.pass;document.onpointermove=null;
@@ -586,7 +586,9 @@ const IMG=n=>`<img class="ico" src="img/${n}.png" alt="" draggable="false">`;
 const KEY='tpb_v8d';
 const fresh=()=>({geo:false,joined:false,name:'',phone:'',email:'',dob:'',igHandle:'',igDone:false,refs:0,coins:0,welcomeUsed:false,day:'',plays:0,gcoins:0,hist:[],st:{p:0,w:0},tab:'home'});
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let SYT=0;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{if(API&&S.joined&&S.phone&&S.phone!==SAMPLE.phone&&S.coins!==S.synced){clearTimeout(SYT);SYT=setTimeout(()=>syncNow(false),2500)}}catch(e){}};
+async function syncNow(visit){if(!API||!S.joined||!S.phone||S.phone===SAMPLE.phone)return;const c=S.coins,r=await api('sync',{phone:S.phone,coins:c,visit:!!visit});if(r&&r.ok){S.synced=c;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}
+addEventListener('pagehide',()=>{try{if(API&&S.joined&&S.phone&&S.phone!==SAMPLE.phone&&S.coins!==S.synced)navigator.sendBeacon(API,JSON.stringify({a:'sync',phone:S.phone,coins:S.coins}))}catch(e){}});
 const today=()=>new Date().toISOString().slice(0,10);
 if(!['home','play','wallet'].includes(S.tab))S.tab='home';
 if(S.day!==today()){S.day=today();S.plays=0;S.gcoins=0;save()}
@@ -820,6 +822,7 @@ function connecting(){
   setTimeout(()=>{$('#ct').textContent='Connected.';$('.wifi').animate([{transform:'scale(1)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.34,1.4,.64,1)'})},1400);
   setTimeout(()=>curtain(reward,'#6E7355'),2200)}
 function reward(){
+  if(S.back)return welcomeBack();
   S.joined=true;S.coins=0;S.hist=[];addCoins(EARN.join,'Joined Wi-Fi');
   view.innerHTML=`<div class="screen red"><div class="center">
     <div class="eyebrow" data-in>Welcome, ${esc(S.name.split(' ')[0])}</div>
@@ -1133,8 +1136,18 @@ function ownerDash(){
   const m=$('#om');if(m)m.onclick=()=>{OSHOW+=40;const y=$('#od').scrollTop;ownerDash();$('#od').scrollTop=y};
   $('#os').onclick=()=>{OSAMPLE=!OSAMPLE;OSHOW=40;ownerDash()};$('#ob').onclick=()=>{OWN_OK=false;ODT='ov';backHome()}}
 
+function welcomeBack(){
+  const n=S.back.coins;delete S.back;S.joined=true;S.coins=n;S.synced=n;S.hist=[{n,why:'Coins from your last visit',t:Date.now()}];save();
+  view.innerHTML=`<div class="screen red"><div class="center">
+    <div class="eyebrow" data-in>Welcome back, ${esc(S.name.split(' ')[0])}</div>
+    <div class="bigcoin" id="bc" data-in>0</div>
+    <div data-in style="font-weight:600">coins are in your wallet</div>
+    <div class="vcard back" id="vc"><b>Your coins are safe</b><span>We kept them for you. Use them on any bill.</span></div>
+    <button class="btn cream" id="go" data-in style="margin-top:20px">Continue</button></div></div>`;
+  liftIn($$('[data-in]',view),120);countTo($('#bc'),n,900);slam($('#vc'),1000,-3,$('.screen',view));kit(view);
+  $('#go').onclick=e=>wipe(()=>{S.tab='home';save();shell()},e,'#EFE6D6')}
 /* ============ boot ============ */
-applyTheme();try{if(/[?&]owner/.test(location.search)){ownerPin()}else if(/[?&]setup/.test(location.search)){setupScreen()}else if(S.joined){shell()}else{joinScreen()}}catch(e){try{localStorage.removeItem(KEY)}catch(_){}S=fresh();joinScreen()}
+applyTheme();try{if(/[?&]owner/.test(location.search)){ownerPin()}else if(/[?&]setup/.test(location.search)){setupScreen()}else if(S.joined){shell();syncNow(true)}else{joinScreen()}}catch(e){try{localStorage.removeItem(KEY)}catch(_){}S=fresh();joinScreen()}
 </script>
 </body>
 </html>
