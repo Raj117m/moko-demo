@@ -428,7 +428,8 @@ body.xmas{background:#7E0B1F;--bg:#F7EFDF;--card:#FFFAF0;--line:#EADCC0;--sand:#
 /* ============ CONFIG: the discount skeleton (mirrors RULES.md) ============ */
 const CAFE={name:'Third Place Brew',where:'Block 2, Hiranandani Meadows',ig:'tpb.thane'};
 const HARD_CAP=25;
-const DEMO=!/\.vercel\.app$/.test(location.hostname); // GitHub link = demo (unlimited plays, skip buttons). Vercel link = live cafe mode (3 plays, 10 game coins a day, no skip buttons).
+const LIVE=(()=>{try{if(/[?&]live\b/.test(location.search))localStorage.setItem('tpb_live','1');return /\.vercel\.app$/.test(location.hostname)||localStorage.getItem('tpb_live')==='1'}catch(e){return false}})();
+const DEMO=!LIVE; // GitHub link = demo (unlimited plays, skip buttons). Vercel link = live cafe mode (3 plays, 10 game coins a day, no skip buttons).
 const EARN={join:20,ig:5,ref:5,refMax:3,playsPerDay:DEMO?Infinity:3,gameCoinsPerDay:DEMO?Infinity:10};
 /* ===== owner settings: coin value, coins given, cafe location, theme (saved on this phone) ===== */
 const CKEY='tpb_cfg';const CFG={rs:1,join:20,ig:5,ref:5,lat:19.2551,lng:72.9769,rad:150,theme:'classic'};
