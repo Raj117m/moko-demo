@@ -475,13 +475,14 @@ function needCafe(fn){if(inCafe())return fn();openSheet(`<div id="lcs" class="lc
 
 /* ===== Shared Google Sheet (backend/wifi_sheet.gs). Empty API = demo mode, everything stays on this phone. ===== */
 const API='https://script.google.com/macros/s/AKfycbw1YD-lqBYcTsUAw-02UphzpB2arxK3LbhNser9o9tsDcm3mtqfTHSIP0ZvducIzDquIw/exec'; // Google Sheet web app (backend/wifi_sheet.gs)
-async function api(a,o){if(!API)return null;const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
-  try{const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({a},o||{})),signal:c.signal});return await r.json()}catch(e){return null}finally{clearTimeout(t)}}
+async function api1(a,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({a},o||{})),signal:c.signal,redirect:'follow',credentials:'omit'});return await r.json()}catch(e){return null}finally{clearTimeout(t)}}
+async function api(a,o){if(!API)return null;return (await api1(a,o))||(await api1(a,o))}
 /* Which network is this phone on? Public address (IPv4) and the IPv6 home prefix. Compared with the cafe's list in the sheet. */
 let NETC={at:0,keys:[]},CNET={at:0,ips:[],ssid:'',changed:''};
 async function myNet(fresh){if(!fresh&&Date.now()-NETC.at<45e3)return NETC.keys;
   const g=u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);return fetch(u,{cache:'no-store',signal:c.signal}).then(r=>r.text()).then(x=>x.trim()).catch(()=>'').finally(()=>clearTimeout(t))};
-  const [v4,v6]=await Promise.all([g('https://api.ipify.org'),g('https://api6.ipify.org')]);const k=[];
+  let [v4,v6]=await Promise.all([g('https://api.ipify.org'),g('https://api6.ipify.org')]);if(!/\d/.test(v4))v4=await g('https://ipv4.icanhazip.com');if(!v6.includes(':'))v6=await g('https://ipv6.icanhazip.com');const k=[];
   if(/^\d{1,3}(\.\d{1,3}){3}$/.test(v4))k.push(v4);if(v6.includes(':'))k.push(v6.split(':').slice(0,4).join(':')+'::/64');
   NETC={at:Date.now(),keys:k};return k}
 async function cafeNet(fresh){if(!fresh&&Date.now()-CNET.at<120e3)return CNET;const r=await api('cfg');if(r&&r.ok)CNET={at:Date.now(),ips:r.ips||[],ssid:r.ssid||'',changed:r.changed||''};return CNET}
@@ -1089,11 +1090,11 @@ function ownerSet(){
       ()=>{btnBack(b);btnErr(b);toast('Allow location to use this')},{enableHighAccuracy:true,timeout:12000})};
   $('#c_wifi').onclick=()=>setupScreen();
   if(API){const key=()=>{CFG.okey=$('#k_key').value.trim();saveCfg();return CFG.okey};
-    const bad=(b,r)=>{btnErr(b);toast(!r?'No internet':r.e==='key'?'Wrong owner key':'Check the name and password (8 or more letters)')};
+    const bad=(b,r,net)=>{btnErr(b);toast(net?'Could not read this network. Try Chrome, then tap again.':!r?'Could not reach the Google Sheet. Check internet, try again in Chrome.':r.e==='key'?'Wrong owner key':'Check the name and password (8 or more letters)')};
     cafeNet().then(c=>{const i=$('#k_ssid');if(i&&!i.value)i.value=c.ssid||''});
     $('#k_set').onclick=async()=>{const b=$('#k_set'),ss=$('#k_ssid').value.trim(),pw=$('#k_pass').value;if(!ss||(pw&&pw.length<8)){bad(b,{e:'bad'});return}
       btnLoad(b);const r=await api('setpass',{key:key(),ssid:ss,pass:pw});if(r&&r.ok){CNET.at=0;$('#k_pass').value='';btnOk(b,'Saved for every customer');setTimeout(()=>btnBack(b),2200)}else{btnBack(b);bad(b,r)}};
-    $('#k_ip').onclick=async()=>{const b=$('#k_ip');btnLoad(b);const k=await myNet(true);if(!k.length){btnBack(b);bad(b,null);return}
+    $('#k_ip').onclick=async()=>{const b=$('#k_ip');btnLoad(b);const k=await myNet(true);if(!k.length){btnBack(b);bad(b,null,true);return}
       const r=await api('addip',{key:key(),ips:k});if(r&&r.ok){CNET.at=0;btnOk(b,'Cafe Wi-Fi saved');setTimeout(()=>btnBack(b),2200)}else{btnBack(b);bad(b,r)}};
     $('#k_ld').onclick=async()=>{const b=$('#k_ld');btnLoad(b);const r=await api('stats',{key:key()});if(!r||!r.ok){btnBack(b);bad(b,r);return}
       $('#k_st').innerHTML=`<div class="otot">${[[r.total,'Sign-ups'],[r.ips,'Cafe networks']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>${r.changed?`<p class="ohint">Password last changed ${fmtT(Date.parse(r.changed))}.</p>`:''}${(r.last||[]).map(x=>`<div class="oev"><span class="tg coins">New</span><div class="m">${esc(x.name)}<small>Mobile ending ${esc(x.phone)}</small></div><time>${fmtT(Date.parse(x.t))}</time></div>`).join('')}<p class="ohint">The full list is in the Google Sheet, tab Signups.</p>`}}
