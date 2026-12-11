@@ -9,7 +9,8 @@
 */
 const SHEET_ID = '1jsHP4ANer-Hyr6EGvB85RMyrV1AxF6zVw6YMC7DqkGg';   // the Sheet's id from its link; empty = the Sheet this script is inside
 const SS = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
-const HEAD = { Signups: ['Time', 'Name', 'Phone', 'Email', 'Birthday', 'Network', 'Coins', 'Visits', 'Last visit'], Settings: ['Key', 'Value'] };
+const HEAD = { Signups: ['Time', 'Name', 'Phone', 'Email', 'Birthday', 'Network', 'Coins', 'Visits', 'Last visit', 'Rounds', 'Coins used'],
+  Bills: ['Time', 'Name', 'Phone', 'Bill no.', 'Bill Rs', 'Coins used', 'Discount Rs', 'Paid Rs'], Settings: ['Key', 'Value'] };
 const IP_DAYS = 7;      // a cafe network address is forgotten after 7 days without use
 const IP_MAX = 12;      // keep at most 12 cafe network addresses
 
@@ -32,7 +33,7 @@ function findRow(phone) {
 
 function setup() {            // run once from the editor
   tab('Signups');
-  const want = { wifi_name: '', wifi_password: '', owner_key: 'tpb-' + Utilities.getUuid().slice(0, 8), password_changed: '', cafe_ips: '' };
+  const want = { wifi_name: '', wifi_password: '', owner_key: 'tpb-' + Utilities.getUuid().slice(0, 8), password_changed: '', cafe_ips: '', staff_pin: '1234', coin_value: '0.5' };
   const have = settings();
   Object.keys(want).forEach(k => { if (!(k in have)) tab('Settings').appendRow([k, want[k]]); });
 }
@@ -76,17 +77,17 @@ function doPost(e) {
     const ips = ipList(C).map(x => x.ip);
     const phones = () => tab('Signups').getRange('C2:C').getValues().map(r => String(r[0]).replace(/\D/g, ''));
 
-    if (b.a === 'cfg') return out({ ok: true, ssid: C.wifi_name, changed: C.password_changed, ips: ips });
+    if (b.a === 'cfg') return out({ ok: true, ssid: C.wifi_name, changed: C.password_changed, ips: ips, rs: +C.coin_value || 0.5 });
 
     if (b.a === 'join') {        // form: new customer gets a row; a returning number gets its coins back, no second row
       if (!/^[6-9]\d{9}$/.test(b.phone || '')) return out({ ok: false, e: 'phone' });
       const row = b.demo ? 0 : findRow(b.phone);
       if (row) {
-        const s = tab('Signups'), r = s.getRange(row, 1, 1, 9).getValues()[0];
+        const s = tab('Signups'), r = s.getRange(row, 1, 1, 11).getValues()[0];
         s.getRange(row, 8, 1, 2).setValues([[(+r[7] || 1) + 1, new Date()]]);
-        return out({ ok: true, wifi: wifi, ips: ips, returning: true, coins: +r[6] || 0, name: String(r[1] || '') });
+        return out({ ok: true, wifi: wifi, ips: ips, returning: true, coins: +r[6] || 0, name: String(r[1] || ''), rounds: +r[9] || 0, used: +r[10] || 0 });
       }
-      if (!b.demo) tab('Signups').appendRow([new Date(), clean(b.name), "'" + b.phone, clean(b.email), clean(b.dob), clean(b.ip), 0, 1, new Date()]);
+      if (!b.demo) tab('Signups').appendRow([new Date(), clean(b.name), "'" + b.phone, clean(b.email), clean(b.dob), clean(b.ip), 0, 1, new Date(), 0, 0]);
       return out({ ok: true, wifi: wifi, ips: ips, returning: false });
     }
 
@@ -94,11 +95,30 @@ function doPost(e) {
       if (!/^\d{10}$/.test(b.phone || '')) return out({ ok: false, e: 'phone' });
       const row = findRow(b.phone);
       if (!row) return out({ ok: false, e: 'unknown' });
-      const s = tab('Signups'), r = s.getRange(row, 7, 1, 3).getValues()[0];
+      const s = tab('Signups'), r = s.getRange(row, 7, 1, 5).getValues()[0];
       const coins = Math.max(0, Math.min(100000, Math.round(+b.coins || 0)));
       const last = r[2] instanceof Date ? r[2] : null;
       const newDay = !last || Utilities.formatDate(last, 'Asia/Kolkata', 'yyyyMMdd') !== Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyyMMdd');
-      s.getRange(row, 7, 1, 3).setValues([[coins, (+r[1] || 1) + (b.visit && newDay ? 1 : 0), new Date()]]);
+      const rounds = Math.max(+r[3] || 0, Math.round(+b.rounds || 0)), used = Math.max(+r[4] || 0, Math.round(+b.used || 0));
+      s.getRange(row, 7, 1, 5).setValues([[coins, (+r[1] || 1) + (b.visit && newDay ? 1 : 0), new Date(), rounds, used]]);
+      return out({ ok: true });
+    }
+
+    if (b.a === 'redeem') {      // counter staff confirm a bill with the staff PIN; one use per bill number
+      if (!C.staff_pin || String(b.pin || '').trim() !== C.staff_pin) return out({ ok: false, e: 'pin' });
+      if (!/^\d{10}$/.test(b.phone || '')) return out({ ok: false, e: 'phone' });
+      const bill = String(b.bill || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
+      if (!bill) return out({ ok: false, e: 'bill' });
+      const bs = tab('Bills'), n = bs.getLastRow() - 1;
+      const used = n > 0 ? bs.getRange(2, 4, n, 1).getValues().map(r => String(r[0]).toUpperCase()) : [];
+      if (used.indexOf(bill) >= 0) return out({ ok: false, e: 'billused' });
+      const coins = Math.max(1, Math.round(+b.coins || 0));
+      bs.appendRow([new Date(), clean(b.name), "'" + b.phone, "'" + bill, +b.amount || 0, coins, +b.rs || 0, +b.pay || 0]);
+      const row = findRow(b.phone);
+      if (row) {
+        const s = tab('Signups'), r = s.getRange(row, 7, 1, 5).getValues()[0];
+        s.getRange(row, 7, 1, 5).setValues([[Math.max(0, Math.round(+b.left || 0)), r[1] || 1, new Date(), +r[3] || 0, (+r[4] || 0) + coins]]);
+      }
       return out({ ok: true });
     }
 

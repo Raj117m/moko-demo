@@ -12,6 +12,22 @@ html,body{height:100%}
 body{background:#E2D6C0;color:var(--brown);font:14px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;display:flex;justify-content:center}
 #app{width:100%;max-width:430px;height:100dvh;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}
 @media(min-width:500px){#app{margin:18px 0;height:min(900px,calc(100dvh - 36px));border-radius:34px;box-shadow:0 30px 80px rgba(58,42,31,.22)}}
+#desk{display:none}
+@media(min-width:900px){
+ body{align-items:center;gap:clamp(40px,6vw,96px);padding:0 32px;background:radial-gradient(1200px 700px at 20% 30%,#EADFCB,#DDCFB6)}
+ #app{max-width:440px;flex:0 0 440px;height:min(860px,calc(100dvh - 48px));margin:24px 0}
+ #desk{display:block;flex:0 1 440px;color:var(--brown)}
+ #desk .k{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mocha)}
+ #desk h1{font:400 clamp(40px,4.4vw,60px)/1.02 var(--serif);margin:14px 0 16px;letter-spacing:-.01em}
+ #desk h1 em{color:var(--cherry)}
+ #desk .lede{font-size:16px;line-height:1.5;color:var(--mocha);max-width:380px}
+ #desk ol{list-style:none;margin:28px 0 0;padding:0;border-top:1px solid rgba(58,42,31,.16)}
+ #desk li{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid rgba(58,42,31,.16);font-size:14.5px}
+ #desk li b{font:400 22px/1 var(--serif);color:var(--cherry);min-width:26px}
+ #desk li span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+ #desk .tip{margin-top:22px;font-size:13px;color:var(--mute)}
+ #desk .tip kbd{font:600 11px var(--mono);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--brown)}
+}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input{font:inherit;color:inherit}
 .i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
@@ -140,6 +156,10 @@ h2{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--mute);
 .bill input{flex:1;min-width:0;width:0;background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;font-size:16px;outline:none}
 .bill #bi{flex:.8}
 .bill .btn{width:auto}
+.warn{background:#FBE6EA;border:1.5px solid var(--cherry);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.4;margin-top:12px}.warn b{color:var(--cherry);display:block}
+.rlab{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:16px}
+.staff{border-top:1.5px dashed var(--mocha);margin-top:16px;padding-top:12px}
+.ustamp{text-align:center;padding:20px 12px;border:3px solid var(--cherry);border-radius:18px;color:var(--cherry);transform:rotate(-2deg);margin-top:8px}.ustamp b{font:400 44px/1.05 var(--serif);display:block;margin:6px 0}.ustamp small{font:700 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}.ustamp span{font-weight:700;color:var(--brown)}
 .ticket{background:var(--card);border-radius:18px;padding:16px;margin-top:14px;position:relative;border:1.5px dashed var(--mocha)}
 .ticket .big{font:400 32px var(--serif)}
 .stamp{position:absolute;right:14px;top:14px;border:2.5px solid var(--cherry);color:var(--cherry);border-radius:8px;padding:3px 10px;font-weight:800;letter-spacing:2px;font-size:12px;transform:rotate(-10deg);opacity:0}
@@ -418,6 +438,18 @@ body.xmas{background:#7E0B1F;--bg:#F7EFDF;--card:#FFFAF0;--line:#EADCC0;--sand:#
 </style>
 </head>
 <body>
+<aside id="desk" aria-label="About this page">
+ <div class="k">Third Place Brew · Guest Wi-Fi</div>
+ <h1>Free Wi-Fi.<br><em>Coins</em> on every visit.</h1>
+ <p class="lede">The same card works on your laptop and your phone. Sign in with the same mobile number and your coins follow you.</p>
+ <ol>
+  <li><b>1</b><div>Fill the short form<span>Name, mobile number, birthday.</span></div></li>
+  <li><b>2</b><div>Join the cafe Wi-Fi<span>The password shows right after the form.</span></div></li>
+  <li><b>3</b><div>Play one round, earn coins<span>Only on the cafe Wi-Fi. 1 coin = 50 paise off.</span></div></li>
+  <li><b>4</b><div>Use coins at the counter<span>Staff press Done. Not with the Zomato discount.</span></div></li>
+ </ol>
+ <p class="tip">On a laptop: drag the lever with your mouse, or press <kbd>↓</kbd> to pull it.</p>
+</aside>
 <div id="app">
   <div class="toast" id="toast"></div>
   <div id="view" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
@@ -432,8 +464,8 @@ const LIVE=(()=>{try{if(/[?&]live\b/.test(location.search))localStorage.setItem(
 const DEMO=!LIVE; // GitHub link = demo (unlimited plays, skip buttons). Vercel link = live cafe mode (3 plays, 10 game coins a day, no skip buttons).
 const EARN={join:20,ig:5,ref:5,refMax:3,playsPerDay:DEMO?Infinity:3,gameCoinsPerDay:DEMO?Infinity:10};
 /* ===== owner settings: coin value, coins given, cafe location, theme (saved on this phone) ===== */
-const CKEY='tpb_cfg';const CFG={rs:1,join:20,ig:5,ref:5,lat:19.2551,lng:72.9769,rad:150,theme:'classic'};
-try{Object.assign(CFG,JSON.parse(localStorage.getItem(CKEY)||'{}'))}catch(e){}
+const CKEY='tpb_cfg';const CFG={rs:0.5,join:20,ig:5,ref:5,lat:19.2551,lng:72.9769,rad:150,theme:'classic'};
+try{Object.assign(CFG,JSON.parse(localStorage.getItem(CKEY)||'{}'))}catch(e){}if(CFG.rs===1)CFG.rs=0.5;
 const saveCfg=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CFG))}catch(e){}};
 function applyCfg(){EARN.join=CFG.join;EARN.ig=CFG.ig;EARN.ref=CFG.ref}applyCfg();
 const rs=n=>'₹'+(+(n*CFG.rs).toFixed(2)).toLocaleString('en-IN');
@@ -485,7 +517,7 @@ async function myNet(fresh){if(!fresh&&Date.now()-NETC.at<45e3)return NETC.keys;
   let [v4,v6]=await Promise.all([g('https://api.ipify.org'),g('https://api6.ipify.org')]);if(!/\d/.test(v4))v4=await g('https://ipv4.icanhazip.com');if(!v6.includes(':'))v6=await g('https://ipv6.icanhazip.com');const k=[];
   if(/^\d{1,3}(\.\d{1,3}){3}$/.test(v4))k.push(v4);if(v6.includes(':'))k.push(v6.split(':').slice(0,4).join(':')+'::/64');
   NETC={at:Date.now(),keys:k};return k}
-async function cafeNet(fresh){if(!fresh&&Date.now()-CNET.at<120e3)return CNET;const r=await api('cfg');if(r&&r.ok)CNET={at:Date.now(),ips:r.ips||[],ssid:r.ssid||'',changed:r.changed||''};return CNET}
+async function cafeNet(fresh){if(!fresh&&Date.now()-CNET.at<120e3)return CNET;const r=await api('cfg');if(r&&r.ok){CNET={at:Date.now(),ips:r.ips||[],ssid:r.ssid||'',changed:r.changed||''};if(+r.rs>0)CFG.rs=+r.rs}return CNET}
 const onWifi=()=>!!S.wf&&Date.now()-S.wf<30*60e3; // one check lasts 30 minutes
 const inCafe=()=>API?onWifi():atCafe();
 async function wifiCheck(fresh){
@@ -519,7 +551,7 @@ async function wifiJoin(){
   if(!r||!r.ok||!r.wifi||!r.wifi.ssid){const noset=r&&r.ok;
     view.innerHTML=`<div class="screen dark"><div class="center">${WIFI_ICO.replace('lpin','lpin no')}<h1 style="font-size:24px">${noset?'Wi-Fi not set up yet':'Could not reach the cafe'}</h1><p class="sub" style="margin:0">${noset?'Your details are saved. Ask the staff to add the Wi-Fi in the owner settings.':r&&r.e==='phone'?'Check your mobile number.':'Check your mobile data, then try again.'}</p><button class="btn" type="button" id="jr">Try again</button></div></div>`;
     kit(view);$('#jr').onclick=wifiJoin;return}
-  S.wifi=r.wifi;if(r.returning){S.back={coins:+r.coins||0};if(r.name)S.name=r.name}else delete S.back;save();CNET={at:Date.now(),ips:r.ips||[],ssid:r.wifi.ssid,changed:r.wifi.changed||''};
+  S.wifi=r.wifi;if(r.returning){S.back={coins:+r.coins||0,rounds:+r.rounds||0,used:+r.used||0};if(r.name)S.name=r.name}else delete S.back;save();CNET={at:Date.now(),ips:r.ips||[],ssid:r.wifi.ssid,changed:r.wifi.changed||''};
   wifiShow(()=>{connecting.ok=true;connecting()},'Step 2 of 2')}
 function wifiShow(next,step,back){
   const w=S.wifi||{},open=!w.pass;document.onpointermove=null;
@@ -562,7 +594,7 @@ const limitShort=()=>DEMO?'Unlimited in demo':`${EARN.playsPerDay-S.plays} plays
 const GCTXT=DEMO?'No limit (demo)':`${EARN.gameCoinsPerDay}/day max`;
 const TIERS=[{c:10},{c:20},{c:50},{c:100},{c:150},{c:200}]; // coin milestones; every coin is worth CFG.rs rupees off
 const MIN_USE=10; // smallest number of coins a customer can spend
-const capRs=bill=>Math.floor(bill*HARD_CAP/100); // most off one bill: a quarter of the bill
+const rv=n=>+(n*CFG.rs).toFixed(2);const capRs=bill=>Math.floor(bill*HARD_CAP/100); // most off one bill: a quarter of the bill
 const WIN_RATE=0.03, DRY_MAX=9; // base chance 3%, plus a guaranteed win after 9 plays in a row without one (so at least 1 win in every 10 plays, about 1 in 10 overall)
 const peek=g=>{const B=(S.bag=S.bag||{}),b=B[g]||(B[g]={n:0,w:rnd(10)});return b.n===b.w};
 const luck=g=>{const B=(S.bag=S.bag||{}),b=B[g]||(B[g]={n:0,w:rnd(10)}),win=b.n===b.w;b.n++;if(b.n>=10){b.n=0;b.w=rnd(10)}save();return win}; // exactly 1 win in each block of 10 plays, at a random spot. Server side in production.
@@ -586,9 +618,9 @@ const IMG=n=>`<img class="ico" src="img/${n}.png" alt="" draggable="false">`;
 const KEY='tpb_v8d';
 const fresh=()=>({geo:false,joined:false,name:'',phone:'',email:'',dob:'',igHandle:'',igDone:false,refs:0,coins:0,welcomeUsed:false,day:'',plays:0,gcoins:0,hist:[],st:{p:0,w:0},tab:'home'});
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
-let SYT=0;const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{if(API&&S.joined&&S.phone&&S.phone!==SAMPLE.phone&&S.coins!==S.synced){clearTimeout(SYT);SYT=setTimeout(()=>syncNow(false),2500)}}catch(e){}};
-async function syncNow(visit){if(!API||!S.joined||!S.phone||S.phone===SAMPLE.phone)return;const c=S.coins,r=await api('sync',{phone:S.phone,coins:c,visit:!!visit});if(r&&r.ok){S.synced=c;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}
-addEventListener('pagehide',()=>{try{if(API&&S.joined&&S.phone&&S.phone!==SAMPLE.phone&&S.coins!==S.synced)navigator.sendBeacon(API,JSON.stringify({a:'sync',phone:S.phone,coins:S.coins}))}catch(e){}});
+let SYT=0;const SIG=()=>S.coins+'|'+(S.rounds||0)+'|'+(S.used||0);const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{if(API&&S.joined&&S.phone&&S.phone!==SAMPLE.phone&&SIG()!==S.synced){clearTimeout(SYT);SYT=setTimeout(()=>syncNow(false),2500)}}catch(e){}};
+async function syncNow(visit){if(!API||!S.joined||!S.phone||S.phone===SAMPLE.phone)return;const c=SIG(),r=await api('sync',{phone:S.phone,coins:S.coins,rounds:S.rounds||0,used:S.used||0,visit:!!visit});if(r&&r.ok){S.synced=c;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}
+addEventListener('pagehide',()=>{try{if(API&&S.joined&&S.phone&&S.phone!==SAMPLE.phone&&SIG()!==S.synced)navigator.sendBeacon(API,JSON.stringify({a:'sync',phone:S.phone,coins:S.coins,rounds:S.rounds||0,used:S.used||0}))}catch(e){}});
 const today=()=>new Date().toISOString().slice(0,10);
 if(!['home','play','wallet'].includes(S.tab))S.tab='home';
 if(S.day!==today()){S.day=today();S.plays=0;S.gcoins=0;save()}
@@ -844,7 +876,7 @@ const ORDER=['home','play','wallet'];
 let G=null,raf=0;
 function stopGame(){clearInterval(raf);G=null}
 function goTab(k){const old=S.tab;if(k===old)return;S.tab=k;save();$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===k));tabInd();page(true,Math.sign(ORDER.indexOf(k)-ORDER.indexOf(old)))}
-const HEAD={home:['N°01 · Earn','Collect your <em>first</em> coins.'],play:['N°02 · Play','Two quick <em>games.</em>'],wallet:['N°03 · Your digital card','Show this at the <em>counter.</em>']};
+const HEAD={home:['N°01 · Earn','Collect your <em>first</em> coins.'],play:['N°02 · Play','One quick <em>game.</em>'],wallet:['N°03 · Your digital card','Show this at the <em>counter.</em>']};
 function head(){const h=HEAD[S.tab];return `<div class="kick" data-in>${h[0]}</div><h1 class="ph" data-in id="ph">${h[1]}</h1>`}
 const bestTier=()=>S.coins>=MIN_USE?0:-1;
 function cta(){
@@ -866,7 +898,7 @@ function page(anim,dir=0){
   }else draw()}
 function bind(root){$$('[data-act]',root).forEach(b=>b.onclick=e=>{e.preventDefault();({ig:()=>needCafe(igSheet),ref:()=>needCafe(refSheet),goplay:()=>goTab('play'),
   reset:()=>{localStorage.removeItem(KEY);S=fresh();S.day=today();const c=$('#cta');c&&c.remove();joinScreen()},
-  owner:ownerPin,rules:rulesSheet,unlock:()=>needCafe(()=>page()),pass:passAgain,redeem:()=>redeemSheet(+b.dataset.i),slot:()=>needCafe(()=>slotStart()),stop:()=>needCafe(()=>{$$('.gcard').forEach(g=>g.classList.toggle('sel',g.dataset.act==='stop'));stopStart()})})[b.dataset.act]()})}
+  owner:ownerPin,rules:rulesSheet,unlock:()=>needCafe(()=>page()),pass:passAgain,redeem:()=>redeemSheet(+b.dataset.i),slot:()=>needCafe(()=>slotStart())})[b.dataset.act]()})}
 
 /* ============ membership card + ladder ============ */
 function qr(seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;const n=9;let r='';const f=(x,y)=>`<rect x="${x}" y="${y}" width="3" height="3" fill="#3A2A1F"/>`;
@@ -920,7 +952,6 @@ function playV(){
   return `<p class="sub" id="pl" data-in style="margin-top:4px">${limitText()}</p>
   <div class="card" data-in>
    <div class="gcard ${canPlay()?'':'off'}" data-act="slot"><div class="gi">${ICON.slot}</div><div style="flex:1"><h3>Lucky cup</h3><p>Pull the lever all the way down.</p></div><span class="tag">Play ›</span></div>
-   <div class="gcard ${canPlay()?'':'off'}" data-act="stop" style="border-top:1px solid var(--line)"><div class="gi">${ICON.timer}</div><div style="flex:1"><h3>Stop the number</h3><p>Hit the target. It moves every round.</p></div><span class="tag">Play ›</span></div>
   </div><div id="arena"></div>`}
 function playsLabel(){const l=$('#pl');if(l)l.textContent=limitText();$$('.gcard').forEach(g=>g.classList.toggle('off',!canPlay()))}
 const SYM=['cup','latte','croissant','cake','cookie','donut'],CELL=52,STOPIDX=24,N=30;
@@ -961,7 +992,7 @@ function outcome(){const r=Math.random();if(r<.05){const s=rnd(6);return[s,s,s]}
 function spin(){
   if(!G||G.type!=='slot'||G.busy)return;if(!inCafe()){needCafe(()=>page());return}
   if(!canPlay()){smsg('No plays left today',2500);return}
-  S.plays++;save();G.busy=true;playsLabel();smsg('Good luck');$('#pyl').classList.remove('win');
+  S.plays++;S.rounds=(S.rounds||0)+1;save();G.busy=true;playsLabel();smsg('Good luck');$('#pyl').classList.remove('win');
   S.sp=(S.sp||0)+1;const w=S.sp===1?true:luck('slot');let out;if(w){const s=rnd(6);out=[s,s,s];if(Math.random()<.75){const o=(s+1+rnd(5))%6;out[rnd(3)]=o}}else{const a=rnd(6),b=(a+1+rnd(5))%6;let c;do{c=rnd(6)}while(c===a||c===b);out=[a,b,c]}const end=-(STOPIDX-1)*CELL;
   out.forEach((fin,k)=>{strip(k,fin,G.prev[k]);const s=$('#s'+k);const an=s.animate([{transform:'translate3d(0,0,0)',easing:'cubic-bezier(.45,0,.55,.2)'},{transform:'translate3d(0,8px,0)',offset:.05,easing:'cubic-bezier(.15,.5,.2,1)'},{transform:`translate3d(0,${end-10}px,0)`,offset:.86,easing:'cubic-bezier(.3,0,.3,1)'},{transform:`translate3d(0,${end}px,0)`}],{duration:1500+k*420,fill:'forwards'});
     an.finished.then(()=>{s.style.transform=`translate3d(0,${end}px,0)`;an.cancel();vib(14)})});
@@ -969,36 +1000,17 @@ function spin(){
     if(same||two){$('#pyl').classList.add('win');winFx(n,same)}save();
     smsg(same?(n?`Jackpot. +${n} coins`:'Jackpot. Daily coin limit reached'):two?(n?`Two match. +${n} coins`:'Two match. Daily coin limit reached'):'Not this time. Pull again.');
     G.busy=false;bump();playsLabel();if(n)pulse($('#cp'),'rgba(58,42,31,.6)')},1500+2*420+200)}
-/* stop the number: only about 1 in 10 plays can win (WIN_RATE). Server side in production. */
-function stopStart(){
-  if(!canPlay())return;S.plays++;save();playsLabel();
-  const T=+(2+Math.random()*6).toFixed(2),lucky=peek('stop');S.st=S.st||{p:0,w:0};S.st.p++;save();
-  $('#arena').innerHTML=`<div class="card sg" id="sg"><div class="tg">Target<b>${T.toFixed(2)}</b></div><div class="num" id="nv">0.00</div><div class="gauge"><u style="left:${T*10}%"></u><i id="kn"></i></div><button class="btn" id="stp" style="width:auto;padding:12px 44px">Stop</button><div class="res" id="rs"></div><div class="fine" id="stt">Demo: ${S.st.w} wins in ${S.st.p} plays</div></div>`;
-  liftIn([$('#sg')],0);toEl($('#sg'));
-  G={type:'stop',v:0,dir:1,done:false,t:performance.now()};
-  const show=v=>{$('#nv').textContent=v.toFixed(2);$('#kn').style.left=(v*10)+'%'};
-  const loop=()=>{if(!G||G.done)return;const t=performance.now(),dt=Math.min(.05,(t-G.t)/1000);G.t=t;const sp=7+4.5*Math.abs(Math.sin(t/540));G.v+=G.dir*sp*dt;if(G.v>=10){G.v=10;G.dir=-1}if(G.v<=0){G.v=0;G.dir=1}show(G.v)};
-  raf=setInterval(loop,16);
-  $('#stp').onclick=()=>{if(!G||G.done)return;G.done=true;clearInterval(raf);$('#stp').disabled=true;$('#stp').style.opacity=.4;
-    const d0=Math.abs(G.v-T);
-    if(lucky&&d0<.9){luck('stop'); // a lucky draw always settles on the target
-      const a=G.v,t0=performance.now(),id=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/(220+d0*160)),e=1-Math.pow(1-p,3);show(a+(T-a)*e);if(p>=1){clearInterval(id);end(T)}},16)
-    }else{ // everyone else: the press lands a beat late and misses
-      if(!lucky)luck('stop'); // a far press never uses up the win
-      let v=G.v,dir=G.dir,sp=7+4.5*Math.abs(Math.sin(performance.now()/540)),dur=70+rnd(60),t0=performance.now(),last=t0,id=setInterval(()=>{const t=performance.now(),dt=Math.min(.05,(t-last)/1000);last=t;const k=Math.max(0,1-(t-t0)/dur);v+=dir*sp*k*dt;if(v>=10){v=10;dir=-1}if(v<=0){v=0;dir=1}show(v);if(k<=0){clearInterval(id);if(Math.abs(v-T)<.06){v=T+(v>=T?1:-1)*(.06+Math.random()*.09);show(v)}end(v)}},16)}};
-  function end(v){const d=Math.abs(v-T),won=d<.05,n=won?payGame(5,'Stop the number'):0;if(won){S.st.w++;const g=$('#sg');if(g)g.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:500,easing:'cubic-bezier(.34,1.56,.64,1)'});vib([30,40,60])}save();const st=$('#stt');if(st)st.textContent=`Demo: ${S.st.w} wins in ${S.st.p} plays`;
-    $('#nv').style.color=won?'var(--cherry)':'';
-    $('#rs').innerHTML=`<b>${won?'Perfect':d<1?'So close':'Not this time'}</b><span class="sub">Off by ${d.toFixed(2)}${won?(n?` · +${n} coins`:' · daily coin limit reached'):''}</span>`;
-    liftIn([$('#rs')],0);if(n){bump();pulse($('#cp'),'rgba(58,42,31,.6)')}playsLabel()}}
-
 /* ============ wallet ============ */
 function walletV(){
   const bd=S.dob?new Date(S.dob+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long'}):'';
   const bi=bestTier();
-  return cardHTML(true)+(bi>=0?`<div class="usebar" data-in><div><b>${S.coins} coins</b><span>ready to use on this bill</span></div><button class="btn" type="button" data-act="redeem" data-i="${S.coins}">Use now</button></div>`:'')+`
+  return cardHTML(true)+(bi>=0?`<div class="usebar" data-in><div><b>${S.coins} coins</b><span>worth ₹${rv(S.coins)} · use at the counter</span></div><button class="btn" type="button" data-act="redeem" data-i="${S.coins}">Use at counter</button></div>`:'')+`
+  <div class="card" data-in><div class="row"><span>1 coin</span><span>₹${CFG.rs} off</span></div><div class="row"><span>Rounds played</span><span>${S.rounds||0}</span></div><div class="row"><span>Coins used</span><span>${S.used||0}</span></div>
+   ${(S.bills||[]).slice(0,5).map(x=>`<div class="row"><span>Bill ${esc(x.bill)} · ${new Date(x.t).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span><span>${x.coins} coins · ₹${x.rs} off</span></div>`).join('')}</div>
+  <p class="fine" data-in style="text-align:left">Coins are redeemable only at the counter. Zomato discount is not applicable along with coins.</p>
   <h2 data-in>Use your coins</h2>
   <div class="card" data-in>${TIERS.map(t=>{const ok=usable(t);
-    return `<div class="tier ${ok?'':'lock'}" ${ok?`data-act="redeem" data-i="${t.c}"`:''}><div class="p">${t.c}</div><div class="c"><b>${t.c} coins</b>off any bill</div>${ok?'<span class="tag">Use ›</span>':`<span class="done">${t.c-S.coins} to go</span>`}</div>`}).join('')}</div>
+    return `<div class="tier ${ok?'':'lock'}" ${ok?`data-act="redeem" data-i="${t.c}"`:''}><div class="p">${t.c}</div><div class="c"><b>${t.c} coins</b>₹${rv(t.c)} off any bill</div>${ok?'<span class="tag">Use ›</span>':`<span class="done">${t.c-S.coins} to go</span>`}</div>`}).join('')}</div>
   <h2 data-in>Find us</h2>
   <div class="mapc" data-in>
    <svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="#E9DFCB"/>
@@ -1013,30 +1025,51 @@ function walletV(){
   <div class="card" data-in><div class="row"><span>Birthday${bd?` (${bd})`:''}</span><span>1 a year</span></div><p class="fine" style="text-align:left;padding-bottom:8px">“Happy birthday, ${esc(S.name.split(' ')[0]||'friend')}. Have a lovely day.” That is the only message we send.</p></div>`}
 function mapGo(el){el.classList.add('go');const d=$('#md',el);if(d){const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1800),e=1-Math.pow(1-p,3);d.textContent=Math.round(400-150*e)+' m';if(p<1)requestAnimationFrame(f)})(t0)}}
 function redeemSheet(want){
-  if(S.coins<MIN_USE)return;let use=Math.max(MIN_USE,Math.min(S.coins,want||S.coins));const code=mkCode();olog('issued',{code,coins:use});
-  openSheet(`<h3 data-in>Use coins on this bill</h3><p class="sub" data-in style="margin-top:4px">Show this to the cashier. They enter the bill number and amount. Code <b>${code}</b></p>
-  <div class="cpick" data-in><div class="cpv">Use <b id="cu">${use}</b> coins</div>
-   <input type="range" id="cs" min="${MIN_USE}" max="${S.coins}" step="1" value="${use}" aria-label="Coins to use"><div class="cpe"><span>${MIN_USE}</span><span>${S.coins}</span></div></div>
-  <div class="bill" data-in><input id="bn" placeholder="Bill no." maxlength="12" autocapitalize="characters" autocomplete="off"><input id="bi" inputmode="numeric" placeholder="Bill ₹" maxlength="6"></div>
-  <div class="ticket" data-in id="tk"><div class="stamp" id="sp">USED</div><div class="eyebrow" style="color:var(--mute)">Coins off</div><div class="big" id="tb">${use} coins off</div><p class="sub" id="tr" style="margin-top:6px">Enter the bill to see the price.</p></div>
-  <button class="btn" data-in id="cf" style="margin-top:14px" disabled>Confirm, spend ${use} coins</button>`);
-  let bill=0,bn='',d=0,spend=use;
-  const calc=()=>{use=+$('#cs').value;$('#cu').textContent=use;
-    bn=$('#bn').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');bill=parseInt($('#bi').value.replace(/\D/g,''),10)||0;
-    const want=+(use*CFG.rs).toFixed(2);d=bill?Math.min(want,capRs(bill)):want;spend=Math.min(use,Math.ceil(d/CFG.rs-1e-9));
-    $('#tb').textContent=spend+' coins off';$('#cf').textContent=`Confirm, spend ${spend} coins`;kit($('#sheet'));
-    if(!bill||bn.length<2){$('#cf').disabled=true;$('#tr').textContent='Enter the bill to see the price.';return}
-    $('#tr').innerHTML=`Bill ₹${bill} − <b>${spend} coins</b> = pay <b>₹${+(bill-d).toFixed(2)}</b>${want>d?`<br><small>This bill can take at most ${spend} coins.</small>`:''}`;$('#cf').disabled=false};
-  $('#cs').oninput=calc;$('#bi').oninput=calc;$('#bn').oninput=calc;
-  $('#cf').onclick=()=>{if(!bill||bn.length<2||S.coins<spend||spend<1)return;
-    if(billsUsed().has(bn)){olog('rejected',{bill:bn,code,why:'Bill number already used'});$('#tr').innerHTML='<b style="color:var(--cherry)">Bill '+esc(bn)+' was already used. One use per bill.</b>';vib([30,40,30]);$('#bn').focus();return}
-    const off=+d.toFixed(2);S.coins-=spend;olog('used',{bill:bn,code,rs:off,amt:bill,coins:spend});
-    S.hist.unshift({n:-spend,why:`Used on bill ${bn}`,t:Date.now()});save();const cf=$('#cf');btnLoad(cf);setTimeout(()=>btnOk(cf,`Used ${spend} coins`),500);$('#sp').classList.add('in');$('#cp').textContent=S.coins;ringP();
-    setTimeout(()=>{closeSheet();page()},1800)}}
+  if(S.coins<MIN_USE)return;let use=Math.max(MIN_USE,Math.min(S.coins,want||S.coins));
+  openSheet(`<h3 data-in>Use coins at the counter</h3>
+  <div class="warn" data-in><b>Stop. Go to the counter first.</b> Take your bill, then type it here. Don't slide the coins or press Done yourself. Only the counter staff press Done.</div>
+  <p class="fine" data-in style="text-align:left;margin-top:8px">Coins are redeemable only at the counter. Zomato discount is not applicable along with coins.</p>
+  <div class="rlab" data-in>1. Bill amount and bill number</div>
+  <div class="bill" data-in style="margin-top:6px"><input id="bi" inputmode="numeric" placeholder="Bill ₹" maxlength="6"><input id="bn" placeholder="Bill no." maxlength="12" autocapitalize="characters" autocomplete="off"></div>
+  <div class="rlab" data-in>2. Slide to choose coins</div>
+  <div class="cpick" data-in><div class="cpv">Use <b id="cu">0</b> coins <span>=</span> <b id="co">₹0</b> off</div>
+   <input type="range" id="cs" min="${MIN_USE}" max="${MIN_USE}" step="1" value="${MIN_USE}" disabled aria-label="Coins to use"><div class="cpe"><span>${MIN_USE}</span><span id="cmax">enter the bill first</span></div></div>
+  <div class="ticket" data-in id="tk"><div class="eyebrow" style="color:var(--mute)">3. You pay</div><div class="big" id="tb">₹0</div><p class="sub" id="tr" style="margin-top:6px">Type the bill amount to see what you pay.</p></div>
+  <div class="staff" data-in><div class="rlab" style="margin-top:0">For counter staff only</div>
+   <div class="bill" style="margin-top:6px"><input id="pin" type="password" inputmode="numeric" placeholder="Staff PIN" maxlength="8" autocomplete="off"><button class="btn" id="cf" type="button" disabled>Done</button></div>
+   <p class="fine" id="pe" style="text-align:left;min-height:16px"></p></div>`);
+  let bill=0,bn='',spend=0,off=0,pay=0,max=0;
+  const calc=()=>{bn=$('#bn').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');bill=parseInt($('#bi').value.replace(/\D/g,''),10)||0;
+    max=Math.min(S.coins,Math.floor(capRs(bill)/CFG.rs+1e-9));const cs=$('#cs');
+    if(max<MIN_USE){cs.disabled=true;cs.max=MIN_USE;cs.value=MIN_USE;spend=0;off=0;pay=bill;$('#cmax').textContent=bill?'bill too small':'enter the bill first';
+      $('#cu').textContent=0;$('#co').textContent='₹0';$('#tb').textContent='₹'+bill;
+      $('#tr').textContent=bill?`Coins work on bills from ₹${Math.ceil(MIN_USE*CFG.rs*100/HARD_CAP)}.`:'Type the bill amount to see what you pay.';$('#cf').disabled=true;return}
+    cs.disabled=false;cs.max=max;$('#cmax').textContent=max;if(!cs.dataset.moved)cs.value=Math.min(max,use);
+    spend=+cs.value;off=rv(spend);pay=+(bill-off).toFixed(2);
+    $('#cu').textContent=spend;$('#co').textContent='₹'+off;$('#tb').textContent='₹'+pay;
+    $('#tr').innerHTML=`Bill ₹${bill} − ${spend} coins (₹${off}) = <b>pay ₹${pay}</b><br><small>Most coins on this bill: ${max}</small>`;
+    $('#cf').disabled=bn.length<2||!$('#pin').value;kit($('#sheet'))};
+  $('#cs').oninput=()=>{$('#cs').dataset.moved=1;calc()};$('#bi').oninput=calc;$('#bn').oninput=calc;$('#pin').oninput=calc;
+  $('#cf').onclick=async()=>{calc();if($('#cf').disabled||spend<MIN_USE||S.coins<spend)return;
+    if(bn.length<2){$('#pe').textContent='Type the bill number.';return}
+    const cf=$('#cf'),pin=$('#pin').value.trim();btnLoad(cf);$('#pe').textContent='';let r;
+    if(DEMO)r=billsUsed().has(bn)?{ok:false,e:'billused'}:pin===OWNER_PIN?{ok:true}:{ok:false,e:'pin'};
+    else r=await api('redeem',{phone:S.phone,name:S.name,bill:bn,amount:bill,coins:spend,rs:off,pay,left:S.coins-spend,pin});
+    if(!r||!r.ok){cf.classList.remove('loading');cf.innerHTML='Done';vib([30,40,30]);
+      $('#pe').innerHTML='<b style="color:var(--cherry)">'+(!r?'No internet. Try again.':r.e==='pin'?'Wrong staff PIN. No coins used.':r.e==='billused'?'Bill '+esc(bn)+' was already used. One use per bill.':'Could not save. No coins used.')+'</b>';return}
+    S.coins-=spend;S.used=(S.used||0)+spend;const t=Date.now();S.bills=S.bills||[];S.bills.unshift({bill:bn,coins:spend,rs:off,pay,amt:bill,t});if(S.bills.length>30)S.bills.length=30;
+    olog('used',{bill:bn,code:S.name,rs:off,amt:bill,coins:spend});S.hist.unshift({n:-spend,why:`Used on bill ${bn}`,t});save();$('#cp').textContent=S.coins;ringP();
+    usedStamp(spend,off,pay,bn,t)}}
+function usedStamp(n,off,pay,bn,t){
+  openSheet(`<div class="ustamp" data-in><small>Staff confirmed</small><b>${n} coins used</b><span>₹${off} off · pay ₹${pay}</span></div>
+  <div class="card" data-in style="margin-top:14px"><div class="row"><span>Name</span><span>${esc(S.name)}</span></div><div class="row"><span>Bill no.</span><span>${esc(bn)}</span></div><div class="row"><span>Time</span><span>${new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span></div><div class="row"><span>Coins left</span><span>${S.coins}</span></div></div>
+  <button class="btn" type="button" id="ux" data-in style="margin-top:14px">Close</button>`);
+  vib([30,40,60]);const u=$('.ustamp');if(u)u.animate([{transform:'scale(2.2) rotate(-10deg)',opacity:0},{transform:'scale(1) rotate(-2deg)',opacity:1}],{duration:320,easing:'cubic-bezier(.55,0,1,.45)',fill:'both'});
+  $('#ux').onclick=()=>{closeSheet();page()}}
 function rulesSheet(){
   openSheet(`<h3 data-in>How coins work</h3><p class="sub" data-in style="margin-top:4px">Coins are never cash. You stack them and trade for a discount.</p>
   <div class="card" data-in><div class="row"><span>Join Wi-Fi</span><span>+${EARN.join}</span></div><div class="row"><span>Follow on Instagram</span><span>+${EARN.ig}</span></div><div class="row"><span>Friend joins (max ${EARN.refMax})</span><span>+${EARN.ref}</span></div><div class="row"><span>Games</span><span>${GCTXT}</span></div></div>
-  <div class="card" data-in><div class="row"><span>Coins work on</span><span>Any bill</span></div><div class="row"><span>Use from</span><span>${MIN_USE} coins</span></div><div class="row"><span>Uses per bill</span><span>1</span></div><div class="row"><span>Most off one bill</span><span>A quarter of the bill</span></div></div>`)}
+  <div class="card" data-in><div class="row"><span>Coins work on</span><span>Any bill</span></div><div class="row"><span>Use from</span><span>${MIN_USE} coins</span></div><div class="row"><span>Uses per bill</span><span>1</span></div><div class="row"><span>Most off one bill</span><span>A quarter of the bill</span></div><div class="row"><span>1 coin</span><span>₹${CFG.rs}</span></div></div><p class="fine" data-in style="text-align:left">Coins are redeemable only at the counter, and only after the staff press Done. Zomato discount is not applicable along with coins.</p>`)}
 
 /* ============ owner dashboard ============ */
 // Demo PIN, same as the staff PIN in the other Moko demos. A PIN in a web page is a screen lock, not real security.
@@ -1137,7 +1170,7 @@ function ownerDash(){
   $('#os').onclick=()=>{OSAMPLE=!OSAMPLE;OSHOW=40;ownerDash()};$('#ob').onclick=()=>{OWN_OK=false;ODT='ov';backHome()}}
 
 function welcomeBack(){
-  const n=S.back.coins;delete S.back;S.joined=true;S.coins=n;S.synced=n;S.hist=[{n,why:'Coins from your last visit',t:Date.now()}];save();
+  const n=S.back.coins;S.rounds=S.back.rounds||0;S.used=S.back.used||0;delete S.back;S.joined=true;S.coins=n;S.synced=SIG();S.hist=[{n,why:'Coins from your last visit',t:Date.now()}];save();
   view.innerHTML=`<div class="screen red"><div class="center">
     <div class="eyebrow" data-in>Welcome back, ${esc(S.name.split(' ')[0])}</div>
     <div class="bigcoin" id="bc" data-in>0</div>
