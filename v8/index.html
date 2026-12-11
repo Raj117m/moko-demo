@@ -428,7 +428,7 @@ body.xmas{background:#7E0B1F;--bg:#F7EFDF;--card:#FFFAF0;--line:#EADCC0;--sand:#
 /* ============ CONFIG: the discount skeleton (mirrors RULES.md) ============ */
 const CAFE={name:'Third Place Brew',where:'Block 2, Hiranandani Meadows',ig:'tpb.thane'};
 const HARD_CAP=25;
-const DEMO=true; // testing: unlimited plays and no daily game-coin cap. Set false to go live (3 plays, 10 coins a day).
+const DEMO=!/\.vercel\.app$/.test(location.hostname); // GitHub link = demo (unlimited plays, skip buttons). Vercel link = live cafe mode (3 plays, 10 game coins a day, no skip buttons).
 const EARN={join:20,ig:5,ref:5,refMax:3,playsPerDay:DEMO?Infinity:3,gameCoinsPerDay:DEMO?Infinity:10};
 /* ===== owner settings: coin value, coins given, cafe location, theme (saved on this phone) ===== */
 const CKEY='tpb_cfg';const CFG={rs:1,join:20,ig:5,ref:5,lat:19.2551,lng:72.9769,rad:150,theme:'classic'};
@@ -695,7 +695,7 @@ function joinScreen(){
       <div class="fld" id="f-dob"><label>Birthday</label><input name="dob" type="date" max="${today()}" value="${esc(S.dob)}"></div>
       <div class="err" id="err"></div>
       <button class="btn" type="submit">Connect and claim 20 coins</button>
-      <button class="link" type="button" id="demo">Demo: continue with sample details</button>
+      ${DEMO?'<button class="link" type="button" id="demo">Demo: continue with sample details</button>':''}
     </form>
     <p class="fine" data-i>Your birthday is used for one birthday message a year. Nothing else.</p>
     <button class="link" type="button" id="own" style="margin:6px auto 0;display:block;font-size:12px">Owner dashboard</button>
@@ -711,7 +711,7 @@ function joinScreen(){
   document.onpointermove=e=>{const x=(e.clientX/innerWidth-.5),y=(e.clientY/innerHeight-.5);items.forEach(el=>{const p=+el.dataset.p;el.style.translate=`${x*6*p}px ${y*5*p}px`})};
   const go=ev=>{const c=$('.it.lat',view);if(c){const r=c.getBoundingClientRect(),A=$('#app').getBoundingClientRect(),k=document.createElement('div');k.className='portal';k.innerHTML=IMG('latte');Object.assign(k.style,{left:r.left-A.left+'px',top:r.top-A.top+'px',width:r.width+'px'});$('#app').appendChild(k);c.style.visibility='hidden';const dx=A.width/2-(r.left-A.left+r.width/2),dy=A.height/2-(r.top-A.top+r.height/2),sc=2.4*Math.hypot(A.width,A.height)/r.width;k.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.4}px,${dy*.4}px) scale(1.25)`,offset:.3},{transform:`translate(${dx}px,${dy}px) scale(${sc})`,opacity:.15}],{duration:760,easing:'cubic-bezier(.55,.06,.68,.19)',fill:'forwards'}).finished.then(()=>setTimeout(()=>k.remove(),400));wipe(connecting,{clientX:r.left+r.width/2,clientY:r.top+r.height*.6},'#3A2A1F')}else wipe(connecting,ev,'#3A2A1F')};
   const useSample=ev=>{Object.assign(S,SAMPLE);save();go(ev)};
-  $('#demo').onclick=useSample;$('#own').onclick=ownerPin;
+  if($('#demo'))$('#demo').onclick=useSample;$('#own').onclick=ownerPin;
   $('#jf').onsubmit=e=>{e.preventDefault();
     const f=new FormData(e.target),v={name:(f.get('name')||'').trim(),phone:(f.get('phone')||'').trim(),email:(f.get('email')||'').trim(),dob:f.get('dob')||'',geo:true};
     const bad={name:v.name.length<2,phone:!/^[6-9]\d{9}$/.test(v.phone),email:!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v.email),dob:!v.dob||v.dob>today()};
@@ -888,7 +888,7 @@ function homeV(){
   </div>
   <h2 data-in>Recent</h2>
   <div class="card" data-in>${S.hist.length?S.hist.slice(0,5).map(h=>`<div class="row"><span>${esc(h.why)}</span><span class="${h.n>0?'pl':''}">${h.n>0?'+':''}${h.n}</span></div>`).join(''):'<p class="sub" style="padding:10px 0">Nothing yet.</p>'}</div>
-  <a class="reset" href="#" data-act="reset" data-in>Reset demo</a><a class="reset" href="#" data-act="owner" data-in>Owner dashboard</a>`}
+  ${DEMO?'<a class="reset" href="#" data-act="reset" data-in>Reset demo</a>':''}<a class="reset" href="#" data-act="owner" data-in>Owner dashboard</a>`}
 
 /* ============ instagram + referral ============ */
 function igSheet(){
@@ -897,7 +897,7 @@ function igSheet(){
   <div class="err" id="ige"></div>
   <a class="btn cream" data-in href="https://instagram.com/${CAFE.ig}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px;box-shadow:inset 0 0 0 1.5px var(--line)">Open @${CAFE.ig}</a>
   <button class="btn" data-in id="igd" style="margin-top:10px">I followed, give me ${EARN.ig} coins</button>
-  <p class="fine" data-in>Demo note: a real check needs a staff glance at the follow, or Instagram's API.</p>`);
+  ${DEMO?`<p class="fine" data-in>Demo note: a real check needs a staff glance at the follow, or Instagram's API.</p>`:''}`);
   $('#igd').onclick=()=>{const h=$('#igh').value.trim().replace(/^@/,'');if(!/^[A-Za-z0-9._]{2,30}$/.test(h)){$('#ige').textContent='Enter a valid Instagram ID.';btnErr($('#igd'));return}
     S.igHandle=h;S.igDone=true;addCoins(EARN.ig,'Followed on Instagram');const b=$('#igd');btnLoad(b);setTimeout(()=>btnOk(b,`+${EARN.ig} coins added`),600);setTimeout(()=>{closeSheet();page();pulse($('#cp'),'rgba(58,42,31,.6)')},1500)}}
 function refSheet(){
@@ -905,9 +905,9 @@ function refSheet(){
   openSheet(`<h3 data-in>Invite a friend</h3><p class="sub" data-in style="margin-top:4px">When they join the Wi-Fi, you both get coins. Up to ${EARN.refMax} friends.</p>
   <div class="card" data-in style="word-break:break-all;font-size:12px;color:var(--mute);padding:12px 14px">${esc(link)}</div>
   <button class="btn" data-in id="sh" style="margin-top:12px">Share link</button>
-  <button class="link" data-in id="fr">Demo: a friend just joined</button>`);
+  ${DEMO?'<button class="link" data-in id="fr">Demo: a friend just joined</button>':''}`);
   $('#sh').onclick=async()=>{try{if(navigator.share)await navigator.share({title:CAFE.name,text:'Free Wi-Fi and coins at '+CAFE.name,url:link});else{await navigator.clipboard.writeText(link);const b=$('#sh');btnOk(b,'Link copied');setTimeout(()=>btnBack(b),1600)}}catch(e){}};
-  $('#fr').onclick=()=>{if(S.refs>=EARN.refMax){toast('Max friends reached');return}S.refs++;addCoins(EARN.ref,'Friend joined');closeSheet();toast(`+${EARN.ref} coins`);page()}}
+  if($('#fr'))$('#fr').onclick=()=>{if(S.refs>=EARN.refMax){toast('Max friends reached');return}S.refs++;addCoins(EARN.ref,'Friend joined');closeSheet();toast(`+${EARN.ref} coins`);page()}}
 
 /* ============ play ============ */
 function playV(){
@@ -1043,7 +1043,7 @@ function ownerPin(e){
    <h1>Owner dashboard</h1><p class="sub">Enter the owner PIN.</p>
    <form class="pinbox" id="pf" autocomplete="off"><input id="pn" type="password" inputmode="numeric" maxlength="8" aria-label="Owner PIN"><button class="btn" type="submit">Open</button></form>
    <div class="err" id="pe" style="margin-top:8px;min-height:18px"></div><button class="btn q" type="button" id="pb">Back</button>
-   <p class="note">Demo PIN: ${OWNER_PIN}. Replace it before the real cafe uses this.</p></div>`;
+   ${DEMO?`<p class="note">Demo PIN: ${OWNER_PIN}. Replace it before the real cafe uses this.</p>`:''}</div>`;
   kit(view);$('#pb').onclick=backHome;
   $('#pf').onsubmit=ev=>{ev.preventDefault();if($('#pn').value===OWNER_PIN){OWN_OK=true;ownerDash()}else{$('#pe').textContent='Wrong PIN.';$('#pn').value='';vib([30,40,30])}}}
 function sampleLog(){const n=Date.now(),H=36e5;const r=[];
